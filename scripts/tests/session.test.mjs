@@ -39,7 +39,7 @@ function env(overrides = {}) {
 
 async function login(target, password, next = "/sample-project/") {
   const body = new URLSearchParams({ password, next });
-  return handleRequest(new Request("https://portal.example/__portal/login", {
+  return handleRequest(new Request("https://design.example/__portal/login", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body,
@@ -67,8 +67,8 @@ test("session signature expires and follows the current password", async () => {
 
 test("missing secrets and a missing cookie never return asset bytes", async () => {
   const open = env();
-  const home = new Request("https://portal.example/sample-project/screens/home.html");
-  const image = new Request("https://portal.example/sample-project/assets/icon.png");
+  const home = new Request("https://design.example/sample-project/screens/home.html");
+  const image = new Request("https://design.example/sample-project/assets/icon.png");
   for (const target of [env({ PORTAL_PASSWORD: "" }), env({ SESSION_SECRET: undefined })]) {
     const response = await handleRequest(home, target);
     assert.equal(response.status, 503);
@@ -113,7 +113,7 @@ test("login sets a 30 day cookie and then serves private assets", async () => {
   const protocolRelative = await login(target, PASSWORD, "//evil.example");
   assert.equal(protocolRelative.headers.get("location"), "/");
 
-  const asset = await handleRequest(new Request("https://portal.example/sample-project/screens/home.html", {
+  const asset = await handleRequest(new Request("https://design.example/sample-project/screens/home.html", {
     headers: { cookie },
   }), target);
   assert.equal(asset.status, 200);
@@ -124,7 +124,7 @@ test("login sets a 30 day cookie and then serves private assets", async () => {
   assert.match(asset.headers.get("vary"), /Cookie/);
   assert.match(asset.headers.get("x-robots-tag"), /noindex/);
 
-  const gone = await handleRequest(new Request("https://portal.example/__portal/logout", { method: "POST" }), target);
+  const gone = await handleRequest(new Request("https://design.example/__portal/logout", { method: "POST" }), target);
   assert.equal(gone.status, 303);
   assert.match(gone.headers.get("set-cookie"), /Max-Age=0/);
   assert.equal(target.calls.length, 1);
@@ -145,7 +145,7 @@ test("login rate limit fails closed without serving assets", async () => {
   assert.equal(missing.calls.length, 0);
 
   const token = await createSession(missing);
-  const stillOpen = await handleRequest(new Request("https://portal.example/sample-project/preview/index.html", {
+  const stillOpen = await handleRequest(new Request("https://design.example/sample-project/preview/index.html", {
     headers: { cookie: sessionCookie(token) },
   }), missing);
   assert.equal(await stillOpen.text(), "secret-body");
