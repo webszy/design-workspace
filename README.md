@@ -46,7 +46,7 @@ So I started building **Design Workspace**.
 
 We want anyone to be able to clone a repository and have a design space of their own. Sketch out a screen in HTML, try a different layout, and compare the two in your browser. The designs, the decisions behind them, and the project data stay in files you control.
 
-Choose the tools you like. You can work entirely on your computer, independent of any online design platform. When you want feedback, you can host the workspace yourself and decide who gets access.
+Choose the tools you like. You can work entirely on your computer, independent of any online design platform. When you want feedback, you can host the workspace yourself and manage access through your hosting provider.
 
 ## Design Principles
 
@@ -65,7 +65,7 @@ Choose the tools you like. You can work entirely on your computer, independent o
 | **Available** | Create multiple projects from a local template. Edit UI files in your editor, rebuild, and preview grouped screens and interactive prototypes in the browser. |
 | **Available** | Keep design guidelines and versioned product requirements alongside your screens. Preview and reuse components such as buttons and dialogs across pages. |
 | **Available** | Track source changes with Git. For optional AI assistance, copy a screen-specific prompt with the relevant file paths. |
-| **Available** | Build a static site locally. A configured Cloudflare Worker adds password access to the workspace and signed links that share one screen for 24 hours. |
+| **Available** | Build a static site locally, self-host it with Cloudflare Workers, and copy direct links to individual screens. |
 | **Experimental** | The HTML Canvas Viewer uses native HTML-in-Canvas to pan and zoom across screens. When the browser lacks that API, the workspace displays screens in individual frames. |
 | **Planned** | Lightweight visual editing in the workspace and more hosting options. See the [roadmap](#roadmap). |
 
@@ -85,7 +85,7 @@ Choose the tools you like. You can work entirely on your computer, independent o
 
 **Share**
 
-7. Optionally deploy the workspace under your own account. Give reviewers access to the workspace or send a time-limited link to one screen.
+7. Review the full build, including every project and its requirements, before deploying it. Send reviewers the workspace URL or a direct screen link. Anyone who can reach the site can browse the entire build.
 
 You can complete the entire design process locally. Deployment and sharing are optional.
 
@@ -118,7 +118,7 @@ Share your experience, suggest an improvement, or report a bug in [GitHub Issues
 
 ## Documentation
 
-The [technical guide](docs.md) covers installation, commands, project structure, and architecture. Go directly to [project management](docs.md#5-project-management), [authentication and sharing](docs.md#13-authentication-and-sharing), or [deployment](docs.md#14-deployment).
+The [technical guide](docs.md) covers installation, commands, project structure, and architecture. Go directly to [project management](docs.md#5-project-management), [sharing and access](docs.md#13-sharing-and-access), or [deployment](docs.md#14-deployment).
 
 ## License
 

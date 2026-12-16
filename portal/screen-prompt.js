@@ -15,7 +15,7 @@ export function implementationPrompt({ projectName, screenName, slug, file, url,
     parts.push(`Design Workspace 仓库中的设计稿位于 projects/${slug}/preview/${file}。
 在该仓库工作时，先读根目录 AGENTS.md，再读 projects/${slug}/ 下的 AGENTS.md、DESIGN.md 和已有的 project.json。只采用已确认的设计决策。
 项目的 prd/ 存放需求，preview/ 下的 screens/、components/、prototypes/、marketing/ 分别存放页面、组件预览、原型和营销素材。静态资源放在 preview/assets/，使用相对路径引用。
-仅编辑本次任务涉及的源文件。保留原始参考、历史 PRD 和其他项目，不手改 preview/synced/、dist/ 或 worker/.generated/。
+仅编辑本次任务涉及的源文件。保留原始参考、历史 PRD 和其他项目，不手改 preview/synced/ 或 dist/。
 修改设计后，在仓库根目录运行 npm run dev:static，打开终端打印的地址并进入 /${slug}/。服务已启动时运行 npm run build 后刷新，检查页面、链接和资源。`);
     const source = /^\d+$/.test(componentVersion)
       ? `当前页面的组件入口是 projects/${slug}/preview/assets/components/v/${componentVersion}/index.js。`
@@ -28,7 +28,7 @@ export function implementationPrompt({ projectName, screenName, slug, file, url,
 5. Create — 仅在没有同职责组件且需要跨页复用时新建。单页简单内容可用普通 HTML 和 CSS。`);
   }
   parts.push(url
-    ? "在独立的目标代码库中，按该库的规范与技术栈实现页面，可通过上方签名链接读取 HTML 和关联资源。请勿将链接写入代码或日志。"
+    ? "在独立的目标代码库中，按该库的规范与技术栈实现页面，通过上方地址读取 HTML 和关联资源。若无法访问，请使用本地源文件和依赖。"
     : "在独立的目标代码库中，使用已提供的本地 HTML 和关联资源。缺少文件时请索取设计稿及依赖。按目标库的规范与技术栈实现页面。");
   parts.push(`实现要求：
 

@@ -7,10 +7,6 @@ import { buildPrdEntries, buildPrdVersions, pickPrdEntry } from "../catalog.mjs"
 import { prdContentDisposition } from "../prd-http.mjs";
 import { copyPrdFiles, isPrdSource, listPrdFiles, readPrdVersionMetas } from "../prd.mjs";
 import { handleRequest } from "../../worker/index.js";
-import { createSession, sessionCookie } from "../../worker/session.js";
-
-const PASSWORD = "correct-horse";
-const SECRET = "signing-secret-value";
 
 test("prd source paths stay outside sync and direct links do not preview", () => {
   assert.equal(isPrdSource("prd"), true);
@@ -136,37 +132,23 @@ test("prd versions stay separate and do not invent missing metadata", async () =
   }
 });
 
-test("a password is required before a prd file can be downloaded", async () => {
+test("the public Worker serves PRD documents as downloads and leaves inline assets intact", async () => {
   const calls = [];
   const env = {
-    PORTAL_PASSWORD: PASSWORD,
-    SESSION_SECRET: SECRET,
     ASSETS: {
       async fetch(request) {
         calls.push(new URL(request.url).pathname);
         return new Response("prd-bytes", { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
       },
     },
-    LOGIN_LIMIT: { async limit() { return { success: true }; } },
   };
   const url = "https://design.example/sample-project/prd/specs/overview.md";
-  const blocked = await handleRequest(new Request(url), env);
-  assert.equal(blocked.status, 401);
-  const blockedHtml = await handleRequest(new Request("https://design.example/sample-project/prd/index.html"), env);
-  const blockedCss = await handleRequest(new Request("https://design.example/sample-project/prd/styles.css"), env);
-  assert.equal(blockedHtml.status, 401);
-  assert.equal(blockedCss.status, 401);
-  assert.equal(calls.length, 0);
-  assert.equal((await blocked.text()).includes("prd-bytes"), false);
-  assert.equal(blocked.headers.get("content-disposition"), null);
-
-  const token = await createSession(env);
-  const allowed = await handleRequest(new Request(url, { headers: { cookie: sessionCookie(token) } }), env);
+  const allowed = await handleRequest(new Request(url), env);
   assert.equal(allowed.status, 200);
   assert.equal(await allowed.text(), "prd-bytes");
   assert.match(allowed.headers.get("content-disposition"), /attachment; filename="overview.md"/);
-  const html = await handleRequest(new Request("https://design.example/sample-project/prd/index.html", { headers: { cookie: sessionCookie(token) } }), env);
-  const css = await handleRequest(new Request("https://design.example/sample-project/prd/styles.css", { headers: { cookie: sessionCookie(token) } }), env);
+  const html = await handleRequest(new Request("https://design.example/sample-project/prd/index.html"), env);
+  const css = await handleRequest(new Request("https://design.example/sample-project/prd/styles.css"), env);
   assert.equal(html.status, 200);
   assert.equal(await html.text(), "prd-bytes");
   assert.equal(html.headers.get("content-disposition"), null);
@@ -178,8 +160,6 @@ test("a password is required before a prd file can be downloaded", async () => {
     "/sample-project/prd/styles.css",
   ]);
 
-  const screen = await handleRequest(new Request("https://design.example/sample-project/screens/home.html", {
-    headers: { cookie: sessionCookie(token) },
-  }), env);
+  const screen = await handleRequest(new Request("https://design.example/sample-project/screens/home.html"), env);
   assert.equal(screen.headers.get("content-disposition"), null);
 });

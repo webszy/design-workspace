@@ -31,27 +31,27 @@ test("artboard titles drop a repeated project suffix and prompts keep the full n
   assert.equal(screenChromeName("Walk · Sample Project", ""), "Walk · Sample Project");
 });
 
-test("signed prompts retain the complete delivery URL and design dimensions", () => {
+test("direct links in prompts retain the complete delivery URL and design dimensions", () => {
   const text = implementationPrompt({
     projectName: "示例应用",
     screenName: "Home",
     slug: "sample-project",
     file: "screens/home.html",
-    url: "https://design.example/sample-project/screens/home.html?share=123.signature",
+    url: "https://design.example/sample-project/screens/home.html",
     width: 390,
     height: 844,
   });
   assert.match(text, /^请根据以下 HTML 设计稿，在当前项目中高保真实现对应页面。/);
   assert.match(text, /项目：示例应用\n页面：Home\n/);
-  assert.match(text, /HTML 设计稿地址：\nhttps:\/\/design\.zmobi\.work\/sample-project\/screens\/home\.html\?share=123\.signature\n\n设计尺寸：390 × 844\n/);
+  assert.match(text, /HTML 设计稿地址：\nhttps:\/\/design\.zmobi\.work\/sample-project\/screens\/home\.html\n\n设计尺寸：390 × 844\n/);
   assert.ok(text.includes("projects/sample-project/preview/screens/home.html"));
-  assert.match(text, /目标代码库.*签名链接/);
+  assert.match(text, /目标代码库.*上方地址/);
   assert.match(text, /7\. 完成后对照原始设计稿进行视觉检查，修正明显差异。$/);
   assert.equal(text.includes("{{"), false);
   const plain = implementationPrompt({
     projectName: "Walk",
     screenName: "Home",
-    url: "https://design.example/sample-project/screens/home.html?share=123.signature",
+    url: "https://design.example/sample-project/screens/home.html",
   });
   assert.equal(plain.includes("设计尺寸"), false);
 });
@@ -76,12 +76,12 @@ test("local prompts locate the selected file and describe how to edit and verify
 test("legacy exports are referenced as read-only previews", () => {
   const text = implementationPrompt({ slug: "demo", file: "synced/preview/screens/home.html" });
   assert.ok(text.includes("projects/demo/preview/synced/preview/screens/home.html"));
-  assert.match(text, /不手改 preview\/synced\/、dist\//);
+  assert.match(text, /不手改 preview\/synced\/ 或 dist\//);
   assert.doesNotMatch(text, /components\/v\/\d/);
 });
 
-test("local and signed design prompts use the selected version and ordered reuse protocol", () => {
-  for (const url of [undefined, "https://portal.test/demo/screens/sample.html?share=example"]) {
+test("local and linked design prompts use the selected version and ordered reuse protocol", () => {
+  for (const url of [undefined, "https://portal.test/demo/screens/sample.html"]) {
     const text = implementationPrompt({ slug: "demo", file: "screens/sample.html", componentVersion: "7", url });
     assert.match(text, /projects\/demo\/preview\/assets\/components\/v\/7\/index\.js/);
     assert.match(text, /Reuse before extending\. Extend before creating\./);

@@ -43,16 +43,13 @@
           <button type="button" class="tab" role="tab" id="tab-google-play" data-category="google-play" aria-selected="false">Google Play</button>
           <button type="button" class="tab" role="tab" id="tab-ads" data-i18n="ads" data-category="ads" aria-selected="false">Ads</button>
         </div>
-        <form class="logout-form" method="post" action="/__portal/logout">
-          <button type="submit" class="btn" data-i18n="logout">退出</button>
-        </form>
       </div>
     </header>
     <main class="viewer-main">
       <div class="canvas-bar">
         <h2 id="page-name" class="page-name"></h2>
         <select id="screen-picker" data-i18n-aria-label="page" aria-label="页面" hidden></select>
-        <button type="button" class="btn" id="screen-copy-url" data-i18n="copyUrl" title="复制当前页面的 24 小时分享链接" hidden>Copy URL</button>
+        <button type="button" class="btn" id="screen-copy-url" data-i18n="copyUrl" data-i18n-title="urlHint" title="复制当前文件地址" hidden>Copy URL</button>
         <div class="screen-tools" id="canvas-tools" hidden>
           <button type="button" class="btn" id="fit" data-i18n="fit">Fit All</button>
           <button type="button" class="btn" id="reset" data-i18n="reset">重置视图</button>

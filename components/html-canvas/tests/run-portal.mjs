@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {randomBytes} from 'node:crypto';
 import {once} from 'node:events';
 import {existsSync} from 'node:fs';
 import {cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
@@ -62,9 +61,8 @@ try {
   const probe=createServer().listen(0,'127.0.0.1');
   await once(probe,'listening');
   probe.close();
-  const password=randomBytes(24).toString('hex');
   worker=await unstable_dev(join(root,'worker/entry.js'),{config:join(root,'wrangler.jsonc'),local:true,ip:'127.0.0.1',port:0,inspectorPort:0,assets,
-    persist:false,logLevel:'error',vars:{PORTAL_PASSWORD:password,SHARE_SECRET:randomBytes(32).toString('hex'),SESSION_SECRET:randomBytes(32).toString('hex')},
+    persist:false,logLevel:'error',
     experimental:{disableExperimentalWarning:true,disableDevRegistry:true,watch:false,liveReload:false}});
   const origin=`http://127.0.0.1:${worker.port}`;
   browser=await openBrowser();const context=await browser.newContext({locale:"en-US",viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
@@ -100,17 +98,34 @@ try {
       requestAnimationFrame(check);
     },true);
   });
-  const login=await context.request.post(origin+'/__portal/login',{form:{password,next:`/${slug}/`},maxRedirects:0});
-  assert.equal(login.status(),303);
+  context.on('request',request=>{
+    const path=new URL(request.url()).pathname;
+    if(path.startsWith('/__portal/')) errors.push(`Unexpected platform request: ${path}`);
+  });
   const boards=()=>page.locator('html-canvas').evaluate(v=>v.getArtboards());
   const ready=()=>page.waitForFunction(()=>{const v=document.querySelector('html-canvas');const s=v?.getStats();return s?.entries>0&&s.entries===v.getArtboards().length&&!s.pending&&!document.querySelector('#screens-loading').checkVisibility();},null,{timeout:18000});
   const group=name=>page.locator('.screen-group').filter({has:page.locator('.group-name',{hasText:new RegExp('^'+name+'$','i')})});
-  await test('discovery',`Authenticated home discovers ${slug} and unsigned guest requests are protected`,async()=>{
-    await page.goto(origin);const link=page.locator(`a[href="${slug}/"]`);await link.waitFor();
+  await test('discovery',`Anonymous visitors can open the home page and ${slug} without setup`,async()=>{
+    const link=page.locator(`a[href="${slug}/"]`);
+    for(let visit=0;visit<2;visit++){
+      const home=await page.goto(origin);
+      assert.equal(home.status(),200);
+      assert.equal(home.request().redirectedFrom(),null);
+      await link.waitFor();
+      assert.equal(await page.locator('input[type="password"],form[action^="/__portal/"]').count(),0);
+      assert.deepEqual(await context.cookies(),[]);
+      if(!visit){
+        await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
+        await context.clearCookies();
+      }
+    }
     const guest=await browser.newContext();
     try{
-      const response=await guest.request.get(`${origin}/${slug}/screens/home.html`,{maxRedirects:0});
-      assert.equal(response.status(),401);
+      const response=await guest.request.get(`${origin}/${slug}/screens/home.html`);
+      assert.equal(response.status(),200);
+      assert.match(response.headers()['content-type'],/text\/html/);
+      assert.equal(response.headers()['set-cookie'],undefined);
+      assert.match(response.headers()['cache-control'],/no-store/);
       const manifest=await context.request.get(origin+'/assets/portal.webmanifest');assert.equal(manifest.status(),200);
       const name=(await manifest.json()).name;assert.equal(name,'Design Workspace');
       assert.equal(await page.title(),name);
@@ -122,6 +137,18 @@ try {
     }finally{await guest.close();}
   });
   await page.goto(`${origin}/${slug}/#screens`);await ready();
+  await test('read-only','Public deployment exposes only built files and rejects writes',async()=>{
+    for(const path of ['/__portal/login','/__portal/logout','/__portal/share','/worker/index.js','/.env',`/${slug}/project.json`,`/${slug}/DESIGN.md`]){
+      const response=await context.request.get(origin+path,{maxRedirects:0});
+      assert.equal(response.status(),404,path);
+    }
+    for(const path of ['/__portal/login','/__portal/logout','/__portal/share','/projects','/upload','/admin',`/${slug}/screens/home.html`]){
+      const response=await context.request.post(origin+path,{maxRedirects:0});
+      assert.equal(response.status(),405,path);
+      assert.equal(response.headers().allow,'GET, HEAD');
+    }
+    return {methods:['GET','HEAD']};
+  });
   await test('groups',`${slug} default group, all ${groupCount} groups, both Home versions and clickable actions`,async()=>{
     const buttons=page.locator('.screen-group');const summary=[];
     assert.equal(await buttons.count(),groupCount);assert.equal((await boards())[0].id,sampleProject?'screens/intro.html':'screens/first.html');
@@ -157,10 +184,10 @@ try {
       assert.ok(state.localIndicators>0,JSON.stringify(state));return state;
     });
   }finally{release();await page.unroute(pattern);await ready();}
-  await test('prompt','Copy Prompt writes the displayed text and signed HTML opens in a fresh anonymous context',async()=>{
+  await test('prompt','Copy Prompt writes the displayed text and the original HTML opens in a fresh anonymous context',async()=>{
     await page.locator('.screen-prompt-button').first().click();await page.waitForFunction(()=>!!document.querySelector('#prompt-dialog')?.dataset.url);
     try{const url=new URL(await page.locator('#prompt-dialog').getAttribute('data-url'));const text=await page.locator('#prompt-text').inputValue();
-      const original=await page.locator('#open-toolbar').getAttribute('data-href');assert.equal(url.pathname,new URL(original,page.url()).pathname);assert.ok(url.searchParams.has('share')&&text.includes(url.href));
+      const original=await page.locator('#open-toolbar').getAttribute('data-href');assert.equal(url.pathname,new URL(original,page.url()).pathname);assert.ok(!url.search&&text.includes(url.href));
       await page.locator('#prompt-copy').click();await page.waitForFunction(()=>document.querySelector('#prompt-copy').textContent==='Copied');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),text);
       await page.locator('#prompt-copy-url').click();await page.waitForFunction(()=>document.querySelector('#prompt-copy-url').textContent==='Copied');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),url.href);
       const anonymous=await browser.newContext();
@@ -178,12 +205,10 @@ try {
           await action.waitFor();
           assert.equal(await action.evaluate(button=>getComputedStyle(button).backgroundColor),'rgb(37, 99, 235)');
           assert.equal(await action.locator('odp-icon svg').count(),1);
-          for(const file of ['components/v/1/button.html','components/v/1/preview.js','components/v/1/preview.css']){
-            assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}${url.search}`)).status(),401);
+          for (const file of ['components/v/1/button.html','components/v/1/preview.js','components/v/1/preview.css',
+            'screens/home_v2.html','prd/v1.0/index.html','components/button.html','prototypes/index.html']) {
+            assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}`)).status(),200);
           }
-        }
-        for (const file of ['screens/home_v2.html','prd/v1.0/index.html','components/button.html','prototypes/index.html']) {
-          assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}${url.search}`)).status(),401);
         }
       } finally {await anonymous.close();}
       return {originalPath:url.pathname,clipboard:true};
@@ -196,12 +221,12 @@ try {
     await page.waitForFunction(x=>Math.abs(views.at(-1).panX-x)<.01,start.panX+70);await page.keyboard.down('Control');await page.mouse.wheel(0,-100);await page.keyboard.up('Control');await page.waitForFunction(()=>views.at(-1).zoom>.8);
     await page.locator('#fit').click();await ready();return page.evaluate(()=>views);
   });
-  await test('toolbar-copy-url','Toolbar Copy URL copies a signed link for the selected original HTML',async()=>{
+  await test('toolbar-copy-url','Toolbar Copy URL copies a direct link for the selected original HTML',async()=>{
     const original=new URL(await page.locator('#open-toolbar').getAttribute('data-href'),page.url());
     await page.locator('#screen-copy-url').click();
     await page.waitForFunction(()=>document.querySelector('#screen-copy-url').textContent==='Copied');
-    const signed=new URL(await page.evaluate(()=>navigator.clipboard.readText()));
-    assert.equal(signed.pathname,original.pathname);assert.ok(signed.searchParams.has('share'));return {path:signed.pathname};
+    const copied=new URL(await page.evaluate(()=>navigator.clipboard.readText()));
+    assert.equal(copied.href,original.href);return {path:copied.pathname};
   });
   await test('scrolled-action','Home v2 action hit-tests and copies its own URL after vertical scrolling and zoom',async()=>{
     const viewer=page.locator('html-canvas'),port=viewer.locator('.html-canvas-scrollport');
@@ -322,7 +347,7 @@ try {
       return {iframeCount:1,group:active};
     } finally {await fallback.close();}
   });
-  if (!sampleProject) await test('static-prompt','Copy project instructions from local preview without issuing a signed URL',()=>
+  if (!sampleProject) await test('static-prompt','Static preview copies local instructions and a direct page URL',()=>
     withStaticPreview(root,async base=>{
       allowedOrigins.add(new URL(base).origin);
       await page.goto(`${base}${slug}/#screens`);await ready();
@@ -333,9 +358,12 @@ try {
       assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),text);
       assert.ok(text.includes(`projects/${slug}/preview/screens/first.html`));
       assert.ok(text.includes('npm run dev:static'));
-      assert.ok(!text.includes('?share=')&&!text.includes(base));
-      assert.ok(await page.locator('#prompt-copy-url').isDisabled());
-      return {clipboard:true,share:false};
+      const direct=`${base}${slug}/screens/first.html`;
+      assert.ok(text.includes(direct));
+      await page.locator('#prompt-copy-url').click();
+      await page.waitForFunction(()=>document.querySelector('#prompt-copy-url').textContent==='Copied');
+      assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),direct);
+      return {clipboard:true,direct:true};
     }));
   await test('errors','No uncaught runtime exceptions across Portal scenarios',()=>{assert.deepEqual(errors,[]);return errors;});
 } finally {

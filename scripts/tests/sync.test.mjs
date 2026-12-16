@@ -169,14 +169,11 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
     assert.ok(!workbench.includes(file), file);
   }
   for (const href of ["screens/one.html", "synced/screens/one.html", "synced/remote/page.html"]) assert.ok(workbench.includes('"href":"' + href + '"'));
-  const share = await readJson(path.join(repo, "worker/.generated/share-files.json"));
-  assert.ok(share.screens.includes("/beta/synced/nested/second.html"));
-  assert.ok(share.screens.includes("/alpha/synced/screens/one.html"));
-  for (const file of ["js/main.js", "js/detail.js", "screens/data.json", "media/image.bin"]) {
-    assert.ok(share.assets.includes("/alpha/synced/" + file), file);
+  for (const file of ["beta/synced/nested/second.html", "alpha/synced/screens/one.html", "alpha/assets/unused.json",
+    ...["js/main.js", "js/detail.js", "screens/data.json", "media/image.bin"].map(name => "alpha/synced/" + name)]) {
+    assert.deepEqual(await readFile(path.join(repo, "dist", file)), await readFile(path.join(projects, file.replace("/", "/preview/"))));
   }
-  assert.ok(!share.assets.includes("/alpha/assets/unused.json"));
-  assert.ok(![...share.screens, ...share.assets].some(file => file.startsWith("/alpha/prd/")));
+  assert.equal(await readFile(path.join(repo, "dist/alpha/prd/v1.0/attachments/spec.pdf"), "utf8"), "%PDF-fixture");
 
   const previous = await readFile(path.join(alpha, ".opendesignportal-sync.json"));
   const oldBeta = await readFile(path.join(beta, "nested/second.html"));

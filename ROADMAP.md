@@ -48,9 +48,9 @@ These principles guide future decisions. See [Current State](#current-state) for
 | Design history and assistance | Available | Use Git directly for version history. Optionally copy a screen prompt with file paths for a local agent. |
 | Third-party integration | Available | An optional OpenDesign adapter provides binding and export scripts. It is off by default and requires separate setup. |
 | HTML Canvas Viewer | Experimental | Pan and zoom across snapshots with native HTML-in-Canvas. Browsers without the API use individual frames. Test interactions in the original page or prototype. |
-| Build and sharing | Available | Build a static site locally. A configured Cloudflare Worker adds password access and signed links for one screen, valid for 24 hours. |
+| Build and sharing | Available | Build a static site, self-host with Cloudflare Workers and share direct screen links. |
 
-**Before sharing**, check the entire build. It can include previews, assets and requirements from every project. Static files alone provide no access control. See the [technical documentation](docs.md) for setup, limitations and deployment checks.
+**Before sharing**, check the entire build. It can include previews, assets and requirements from every project. Anyone who can reach the site can view the entire build. Use your hosting environment to restrict access. See the [technical documentation](docs.md) for setup, limitations and deployment checks.
 
 ## Product Roadmap
 
@@ -90,7 +90,7 @@ These principles guide future decisions. See [Current State](#current-state) for
 
 We want people with little experience using specialist design software to have a workspace of their own. Start with a reusable component, edit a file in your editor, ask an agent for help or eventually adjust a detail visually. You choose when to share, if at all.
 
-This roadmap makes no commitment to a full drag-and-drop or no-code editor, real-time collaboration, advanced sharing permissions, a cloud platform, professional vector editing, Figma compatibility or replacement, or commercial features.
+This roadmap makes no commitment to a full drag-and-drop or no-code editor, real-time collaboration, a cloud platform, professional vector editing, Figma compatibility or replacement, or commercial features.
 
 ## Community Feedback
 
@@ -154,9 +154,9 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 | 设计历史与辅助工具 | Available | 直接用 Git 管理版本。需要时可复制带有文件路径的页面提示词，交给本地 Agent。 |
 | 第三方集成 | Available | 可选的 OpenDesign 适配器提供绑定和导出脚本，默认关闭，使用前需单独配置。 |
 | HTML Canvas Viewer | Experimental | 通过原生 HTML-in-Canvas 平移和缩放多张页面快照。缺少该接口时改用独立内嵌页面。实际交互请在原页面或原型中测试。 |
-| 构建与分享 | Available | 在本地生成静态站点。配置 Cloudflare Worker 后，可使用密码控制访问，并为单个页面生成 24 小时有效的签名链接。 |
+| 构建与分享 | Available | 在本地生成静态站点，按需通过 Cloudflare Workers 自主部署并分享页面直链。 |
 
-**分享前请检查完整构建产物。** 其中可能包含所有项目的预览、资源和需求文档。静态文件本身不提供访问控制。环境准备、使用限制和部署检查见[中文技术文档](docs.zh-CN.md)。
+**分享前请检查完整构建产物。** 其中可能包含所有项目的预览、资源和需求文档。能访问站点的人可以查看整个构建产物。需要限制访问时，请在托管环境中配置。环境准备、使用限制和部署检查见[中文技术文档](docs.zh-CN.md)。
 
 ## 产品路线
 
@@ -196,7 +196,7 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 
 我们希望没有专业设计软件使用经验的人也能拥有自己的设计空间。你可以从复用一个组件开始，用编辑器修改文件，请 Agent 协助，或在未来直接调整视觉细节。是否分享、何时分享都由你决定。
 
-本路线图不承诺提供完整的拖拽式或零代码编辑器、实时多人协作、高级分享权限、云端平台、专业矢量编辑、Figma 兼容或替代能力，也不承诺商业化功能。
+本路线图不承诺提供完整的拖拽式或零代码编辑器、实时多人协作、云端平台、专业矢量编辑、Figma 兼容或替代能力，也不承诺商业化功能。
 
 ## 社区反馈
 

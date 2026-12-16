@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { open, cp, lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { open, cp, lstat, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { storePoster, buildCatalog, buildPrdEntries, buildPrdVersions, missingPageConfig, normalizeSpecified, parsePageConfig, pickPrdEntry } from "./catalog.mjs";
@@ -181,43 +181,37 @@ async function copyFiltered(source, destination) {
   });
 }
 
-const shareableAsset = /\.(?:css|m?js|apng|avif|bmp|gif|ico|jpe?g|png|svg|webp|woff2?|otf|ttf|eot|mp[34]|m4a|webm|ogg|wav|json|lottie|wasm|bin)$/i;
-const privateArea = /^(?:[^/]+\/)(?:synced\/(?:preview\/)?)?(?:prd|marketing)(?:\/|$)/i;
+const assetExtension = /\.(?:css|m?js|apng|avif|bmp|gif|ico|jpe?g|png|svg|webp|woff2?|otf|ttf|eot|mp[34]|m4a|webm|ogg|wav|json|lottie|wasm|bin)$/i;
 
-async function checkReferences(screenFiles) {
+async function checkReferences() {
   const pages = (await walkFiles(dist)).filter(isHtml).map(file => posix(path.relative(dist, file))).filter(file => !/^[^/]+\/prd\//.test(file));
-  const todo = pages.map(file => [file, file, screenFiles.has(file)]);
+  const todo = pages.map(file => [file, file]);
   const seen = new Set(), problems = [];
-  const assets = new Set();
-  for (const [rel, document, shared] of todo) {
-    const key = document + "\0" + rel + "\0" + shared;
+  for (const [rel, document] of todo) {
+    const key = document + "\0" + rel;
     if (seen.has(key)) continue;
     seen.add(key);
     const text = await readFile(path.join(dist, rel), "utf8");
-    for (const ref of references(rel, text, document, shared)) {
+    for (const ref of references(rel, text, document, true)) {
       try {
         const target = resolveRef(rel, ref);
         if (target.localOnly) throw new Error("引用了本地服务");
         let dest = target.absolute ? target.absolute.replace(/^\//, "") || "index.html" : target.rel;
-        if (!dest || (ref.optional && !shareableAsset.test(dest))) continue;
+        if (!dest || (ref.optional && !assetExtension.test(dest))) continue;
         if (dest.endsWith("/")) dest += "index.html";
         const child = await localFile(dist, dest);
         if (!child && ref.optional) continue;
         if (!child) throw new Error("目标不存在");
-        const dependency = shared && !ref.navigation && shareableAsset.test(child) && !privateArea.test(child)
-          && child.split("/")[0] === document.split("/")[0];
-        if (dependency) assets.add("/" + encodePath(child));
-        if (hasReferences(child)) todo.push([child, isHtml(child) ? child : document, dependency || screenFiles.has(child)]);
+        if (hasReferences(child)) todo.push([child, isHtml(child) ? child : document]);
       } catch (error) {
         if (!ref.optional) problems.push(`${rel} 引用 ${ref.url}：${error.code === "ENOENT" ? "目标不存在" : error.message}`);
       }
     }
   }
-  return { files: new Set(todo.map(([file]) => file)).size, problems, assets: [...assets].sort() };
+  return { files: new Set(todo.map(([file]) => file)).size, problems };
 }
 
 const projects = await discoverProjects();
-const screenFiles = new Set();
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await copyFiltered(path.join(root, "portal", "index.html"), path.join(dist, "index.html"));
@@ -268,7 +262,11 @@ for (const project of projects) {
   const catalog = await catalogFor(project.preview, generated, project.defaultPreview, project.pageConfig);
   for (const item of catalog.screens) {
     const file = project.slug + "/" + item.file;
-    if (item.kind === "html" && !privateArea.test(file)) screenFiles.add(file);
+    // Extensionless HTML routes must resolve to the same screen as the original URL.
+    if (item.kind === "html" && file.endsWith(".html") && !file.endsWith("/index.html") &&
+        (await entryAt(path.join(dist, file.slice(0, -5))))?.isFile()) {
+      throw new Error(`页面地址与同名静态文件冲突：${file}`);
+    }
   }
   const appDir = path.dirname(project.preview);
   const prdFiles = await listPrdFiles(appDir);
@@ -286,7 +284,7 @@ for (const project of projects) {
   await writeFile(indexPath, injectJson(renderViewer(viewerTemplate, project), "opendesignportal-catalog", catalog));
 }
 
-const check = await checkReferences(screenFiles);
+const check = await checkReferences();
 console.log(`门户项目：${projects.length}`);
 for (const project of projects) {
   const catalog = JSON.parse(readTag(await readFile(path.join(dist, project.slug, "index.html"), "utf8"), /<script id="opendesignportal-catalog" type="application\/json">([\s\S]*?)<\/script>/));
@@ -300,20 +298,6 @@ if (check.problems.length > 0) {
   for (const problem of check.problems) console.error(`错误：${problem}`);
   process.exit(1);
 }
-const generatedDir = path.join(root, "worker", ".generated");
-await mkdir(generatedDir, { recursive: true });
-for (const file of screenFiles) {
-  if (file.endsWith(".html") && !file.endsWith("/index.html") && (await entryAt(path.join(dist, file.slice(0, -5))))?.isFile()) {
-    throw new Error(`分享地址与同名静态文件冲突：${file}`);
-  }
-}
-const shareManifest = path.join(generatedDir, "share-files.json");
-const temporaryManifest = shareManifest + "." + process.pid;
-await writeFile(temporaryManifest, JSON.stringify({
-  screens: [...screenFiles].map(file => "/" + encodePath(file)).sort(),
-  assets: [...check.assets, "/favicon.ico", "/assets/app-icon-512.png", "/assets/portal.webmanifest"],
-}));
-await rename(temporaryManifest, shareManifest);
 console.log(`构建完成：${dist}`);
 
 if (!shouldDeploy) process.exit(0);

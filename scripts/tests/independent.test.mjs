@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { Duplex } from "node:stream";
 import { mkdir, mkdtemp, readFile, realpath, readdir, rm, writeFile } from "node:fs/promises";
@@ -17,7 +16,7 @@ const absent = file => assert.rejects(readFile(file), { code: "ENOENT" });
 
 // Drive Node's HTTP parser in memory, including the actual serve-static middleware.
 // Browser tests exercise the TCP listener separately.
-async function localRequest(server, route, method = "GET") {
+async function localRequest(server, route, method = "GET", status = 200) {
   const chunks = [];
   const stream = new Duplex({
     read() {},
@@ -29,7 +28,7 @@ async function localRequest(server, route, method = "GET") {
   await finished;
   stream.destroy();
   const response = Buffer.concat(chunks).toString("utf8");
-  assert.match(response, /^HTTP\/1\.1 200 /, route);
+  assert.ok(response.startsWith(`HTTP/1.1 ${status} `), route);
   return response;
 }
 
@@ -118,7 +117,7 @@ test("a workspace without adapters can create, edit, build and deliver both loca
   assert.equal(catalog.prototype, "prototypes/index.html");
   assert.deepEqual(catalog.prdVersions.map(ver => ver.id), ["v1.1", "v1.0"]);
 
-  await t.test("each scaffold owns its components and only screen dependencies become public", async () => {
+  await t.test("each scaffold owns its components and built previews include runtime files without project metadata", async () => {
     assert.equal(await text(tokens), editedTokens);
     assert.equal(await text(path.join(dist, "native", components, "tokens.css")), editedTokens);
     assert.equal(await text(path.join(dist, "canvas-qa", components, "tokens.css")), originalTokens);
@@ -126,7 +125,7 @@ test("a workspace without adapters can create, edit, build and deliver both loca
     assert.deepEqual(previews.map(item => item.label), ["Icon", "Button", "Dialog", "TabBar"]);
     assert.equal(catalog.screens.find(item => item.file === "screens/home.html").componentVersion, undefined);
     assert.equal(catalog.screens.find(item => item.file === "screens/home_v2.html").componentVersion, "1");
-    const share = await readJson(path.join(dir, "worker/.generated/share-files.json"));
+    await absent(path.join(dir, "worker/.generated/share-files.json"));
     const files = ["index.js", "styles.css", "tokens.css", "icon/paths.js"];
     for (const name of ["icon", "button", "dialog", "tabbar"]) {
       files.push(`${name}/index.js`, `${name}/styles.css`);
@@ -138,13 +137,11 @@ test("a workspace without adapters can create, edit, build and deliver both loca
       const source = await text(path.join(app, "preview", components, file));
       assert.doesNotMatch(source, /https?:\/\/(?!www\.w3\.org\/2000\/svg)|OpenDesign\b|import\s+.*from\s+["'][^.]/i);
       assert.equal(await text(path.join(dist, "native", components, file)), source);
-      assert.ok(share.assets.includes(`/native/${components}/${file}`), file);
     }
-    assert.ok(!share.screens.some(file => file.includes("/components/")));
-    assert.ok(!share.assets.some(file => /^\/native\/components\/|^\/canvas-qa\/assets\/components\/|\/unused.js$/.test(file)));
+    assert.ok(!catalog.screens.some(item => item.file.startsWith("components/")));
   });
 
-  await t.test("static HTTP serves the generated pages and offers file handoff without a token", async () => {
+  await t.test("static HTTP serves the generated pages and rejects writes", async () => {
     const { server } = await import(pathToFileURL(path.join(dir, "scripts/dev.mjs")));
     for (const route of ["/", "/native/", "/native/screens/home.html", "/native/assets/page.css",
       "/native/components/button.html", "/native/components/v/1/dialog.html", `/native/${components}/icon/paths.js`,
@@ -153,20 +150,17 @@ test("a workspace without adapters can create, edit, build and deliver both loca
       const expected = await text(path.join(dist, route, route.endsWith("/") ? "index.html" : ""));
       assert.ok((await localRequest(server, route)).endsWith(expected), route);
     }
-    const handoff = await localRequest(server, "/__portal/share", "POST");
-    assert.match(handoff, /"localOnly":true/);
-    assert.doesNotMatch(handoff, /share=|Set-Cookie/i);
+    for (const route of ["/__portal/login", "/__portal/logout", "/__portal/share", "/native/screens/home.html"]) {
+      await localRequest(server, route, "POST", 405);
+    }
+    await localRequest(server, "/native/project.json", "GET", 404);
     assert.match(await localRequest(server, "/canvas-qa/prd/v1.0/acceptance.txt"), /content-disposition: attachment/i);
   });
 
-  await t.test("the Worker signs only the selected screen and protects other assets", async () => {
-    // Use the generated policy and actual build bytes.
+  await t.test("the Worker serves built files directly with only an ASSETS binding", async () => {
     const { default: worker } = await import(pathToFileURL(path.join(dir, "worker/entry.js")));
     const origin = "https://portal.test";
-    const secret = () => randomBytes(32).toString("hex");
     const env = {
-      PORTAL_PASSWORD: secret(), SESSION_SECRET: secret(), SHARE_SECRET: secret(),
-      LOGIN_LIMIT: { limit: async () => ({success: true}) },
       ASSETS: { async fetch(req) {
         const url = new URL(req.url);
         assert.equal(url.search, "");
@@ -174,28 +168,16 @@ test("a workspace without adapters can create, edit, build and deliver both loca
       } },
     };
     const get = (route, init) => worker.fetch(new Request(origin + route, init), env);
-    const login = await get("/__portal/login", { method: "POST", body: new URLSearchParams({password: env.PORTAL_PASSWORD}) });
-    assert.equal(login.status, 303);
-    const cookie = login.headers.get("set-cookie").split(";")[0];
-    const screen = "/native/screens/home.html";
-    const issue = await get("/__portal/share", {
-      method: "POST", headers: { origin, cookie, "Content-Type": "application/json" }, body: JSON.stringify({path: screen}),
-    });
-    assert.equal(issue.status, 200);
-    const { url } = await issue.json();
-    assert.equal(await (await get(url)).text(), html);
-    assert.equal((await get(screen)).status, 401);
+    assert.equal(await (await get("/native/screens/home.html")).text(), html);
     assert.equal((await get("/native/assets/page.css")).status, 200);
     assert.equal((await get(`/native/${components}/button/index.js`)).status, 200);
-    const token = new URL(url, origin).search;
     for (const route of ["/native/screens/first.html", "/native/prd/v1.1/index.html", "/native/prototypes/index.html",
       "/native/components/button.html", "/native/components/v/1/button.html", "/native/components/v/1/preview.js",
       `/native/${components}/unused.js`, `/canvas-qa/${components}/index.js`,
       "/canvas-qa/marketing/ads/listing.html", "/canvas-qa/synced/preview/screens/home.html"]) {
-      assert.equal((await get(route + token)).status, 401, route);
-      assert.equal((await get(route, { headers: { cookie } })).status, 200, route);
+      assert.equal((await get(route)).status, 200, route);
     }
-    const attachment = await get("/canvas-qa/prd/v1.0/acceptance.txt", { headers: { cookie } });
+    const attachment = await get("/canvas-qa/prd/v1.0/acceptance.txt");
     assert.match(attachment.headers.get("content-disposition"), /attachment/);
     assert.equal(await attachment.text(), "Canvas QA attachment\n");
   });

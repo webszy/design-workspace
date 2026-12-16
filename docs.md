@@ -29,7 +29,7 @@ Facts below come from this repository. Historical measurements keep their origin
 10. [Commands](#10-commands)
 11. [Configuration](#11-configuration)
 12. [Local Development](#12-local-development)
-13. [Authentication and Sharing](#13-authentication-and-sharing)
+13. [Sharing and Access](#13-sharing-and-access)
 14. [Deployment](#14-deployment)
 15. [Testing and Benchmarks](#15-testing-and-benchmarks)
    - [Known limitations](#known-limitations)
@@ -144,15 +144,15 @@ Use any agent with local file access. Give it a specific change, review the resu
 
 **Share only if you choose.** Local design is complete at this point.
 
-- **Local preview.** `npm run dev:static` serves only on loopback, without authentication. A localhost link will not give someone else access.
-- **Static build.** `npm run build` replaces `dist/` with the portal, all discovered project previews, assets and PRDs. It also writes `worker/.generated/share-files.json`. Hosting `dist/` alone provides no password checks or signed access.
-- **Self-hosting.** The implemented deployment target is Cloudflare Workers with static assets. Review every project, including private PRDs, business data, credentials and nonpublic resources. Remove sensitive material from deployable content before proceeding. Some screen assets are public (section 13). Verify the account, domain and secrets (sections 11 and 14). Only with explicit authorization run `npm run deploy`. Sign in at your configured domain, open `/my-app/`, select a screen and copy its 24-hour link. Test the link in a signed-out browser. Treat it as a transferable credential.
+- **Local preview.** Run `npm run dev:static` and open the printed loopback URL. It only works on this computer.
+- **Static build.** Run `npm run build` to rebuild `dist/`. Review the portal, every project preview, assets and PRDs. Exclude private files, credentials and sensitive data before publishing.
+- **Self-hosting.** Check the [access scope](#13-sharing-and-access), Cloudflare account, Worker name and domain. Run `npm run deploy` only with explicit authorization. Open `/my-app/` on your domain, select a screen and use **Copy URL**.
 
 ## 3. Architecture
 
 ### Current architecture
 
-**Core** reads project files directly. The project creator copies the local scaffold. The build discovers previews and PRDs, generates the portal and app pages in `dist/`, and writes `worker/.generated/share-files.json`. The static server and the authenticated Worker use the same build. Handoff can use project files and Copy Prompt without a deployment.
+**Core** reads project files directly. The project creator copies the local scaffold. The build discovers previews and PRDs and generates the portal and app pages in `dist/`. Both local servers use this build. You can hand off project files and prompts without deploying.
 
 **Integrations** can use Core file and locking helpers. Core never imports a specific adapter. The optional [OpenDesign integration](#6-opendesign-integration) produces local HTML and assets in `preview/synced/`. Build reads existing output without checking the external project ID, connecting to a daemon, or starting an export. Keep project data portable across agents and styles. Each app sets its own design rules.
 
@@ -163,15 +163,15 @@ Use any agent with local file access. Give it a specific change, review the resu
 | `scripts/build.mjs` | Deletes and regenerates `dist/`, writes the catalog into each project viewer, checks screen references. |
 | `scripts/projects.mjs`, `scripts/create-project.mjs` | Project discovery, field validation, locks, and local scaffolding. |
 | `scripts/integrations/opendesign/` | Optional CLI discovery, folder binding, export, and publishing after sync. |
-| `components/html-canvas/` | Browser component that paints same-origin HTML. The portal is one host. The component does not know about catalogs or login. |
-| `worker/` | Password session, rate limit, and signed screen links. `worker/entry.js` loads the generated share manifest and calls `worker/index.js`. |
-| `wrangler.jsonc` | Worker name, asset binding, and login rate-limit binding. It does not store a custom domain. |
+| `components/html-canvas/` | Browser component that paints same-origin HTML. The portal is one host. The component does not know about catalogs. |
+| `worker/` | `worker/entry.js` uses the read-only handler in `worker/index.js` to serve static assets, set response headers and handle PRD downloads. |
+| `wrangler.jsonc` | Worker name, asset binding and HTML routing. The custom domain is managed separately. |
 
 `assets.run_worker_first` is `true`, so a deployed request enters the Worker before static assets. `npm run dev:static` does not run that Worker.
 
 Build copies the html-canvas runtime modules and `styles.css` into `dist/html-canvas/`. It does not copy `components/html-canvas/examples/` or `components/html-canvas/benchmark/`.
 
-Build reads `project.json` for metadata. It does not copy that file, `DESIGN.md`, `AGENTS.md`, `README.md`, `references/`, `shared/`, `.od/`, environment files, or secrets into `dist/`.
+The build reads project metadata from `project.json`. Preview filtering excludes project metadata files, `DESIGN.md`, `AGENTS.md`, `README.md`, `references/`, `shared/` and hidden paths. Review all output before sharing. The build cannot detect sensitive content embedded in pages or assets.
 
 ### Planned architecture
 
@@ -194,9 +194,7 @@ Selected paths after the tutorial. For normal design tasks, edit only the target
 ├── portal.png
 ├── worker/
 │   ├── entry.js
-│   ├── index.js
-│   ├── session.js
-│   └── share.js
+│   └── index.js
 ├── components/html-canvas/
 │   ├── tests/
 │   └── benchmark/
@@ -469,7 +467,7 @@ Running `create-project` again leaves existing projects intact. To adopt these c
 3. Only create a new component for a recurring need with no equivalent. Add `<name>/index.js`, `styles.css` and `README.md` in that version. Include the class in the version entry and import the styles in its stylesheet. Use a project-specific element name and scope all selectors.
 4. Add `preview/components/v/<version>/<name>.html` using the same entry paths and the existing example pattern. Provide a title, `description`, `odp-variants`, `odp-states` and `odp-api` meta tags, `template#usage` and a measured `data-component-root`. Keep `preview.js` and `preview.css` local to the examples. Other component previews still use their existing cards.
 
-**Build and handoff.** The existing build copies the runtime files to `dist/<app>/assets/components/v/1/` and the examples to `dist/<app>/components/v/1/`. Hand off the screen with its relative dependencies and include local READMEs separately when needed. The Worker serves only the existing public dependency list for shareable screens. The list follows literal module imports and CSS imports, including local SVG definitions in `icon/paths.js`. It does not make entire version directories public. Example HTML and preview-only helpers still require a session. Component READMEs stay out of the build. Static development has no authentication.
+**Build and handoff.** The existing build copies the runtime files to `dist/<app>/assets/components/v/1/` and the examples to `dist/<app>/components/v/1/`. Hand off the screen with its relative dependencies and include local READMEs separately when needed. Deployed examples and helper files are directly accessible. Component READMEs stay out of the build.
 
 ### Page catalog
 
@@ -488,7 +486,7 @@ Opening a project lands on Screens.
 | `marketing/ads/` | ads | Ads |
 | Other HTML | screens | Screens |
 
-App Store and Google Play display HTML boards in separate canvases grouped by folder or configured group. Copied store links require sign-in. Ads retain their file list.
+App Store and Google Play display HTML boards in separate canvases grouped by folder or configured group. Ads retain their file list.
 
 App Store also reads numbered PNGs from `preview/marketing/app-store/<locale>/` at their original dimensions. Within each language, `1.png`, `1-a.png`, and `1-b.png` share a row. The next number starts a new row. Use single-letter suffixes a–z. Matching SVGs are editable sources and do not appear as boards.
 
@@ -555,8 +553,8 @@ Screens behavior in the viewer:
 - The loading layer counts the first visible pages and hides after the canvas emits `ready`.
 - Screens use `render-mode="cached"`. Automatic layout uses 4 columns.
 - Wheel, trackpad, and the native scrollbar move through later rows. Ctrl or Command plus wheel zooms. The toolbar has Fit All, reset, and open-original.
-- Use the AI button on an artboard to open its prompt. **Copy Prompt** includes the project, screen file, task, editing rules, and verification steps. Static preview and failed signing both leave you with repository paths and no share URL.
-- With a session and successful signing, the prompt includes a 24-hour link to that screen. **Copy URL** requires a signed link. The toolbar uses the selected screen and the dialog uses the current artboard.
+- Use the AI button on an artboard to open its prompt. **Copy Prompt** includes the project, screen file, task, editing rules, and verification steps.
+- **Copy URL** copies the selected screen in the toolbar or the current artboard in the prompt dialog. **Copy Prompt** includes that direct URL alongside the source path. A loopback URL only works locally.
 - If the browser has no HTML-in-Canvas API, the viewer lays out iframes at the catalog device size. The buttons stay on the card titles.
 - A screen `description` is drawn under that artboard at 12px, at most two lines. The caption keeps its CSS size while the page zooms. Screens without a description keep the previous spacing. The iframe fallback shows the same caption under the frame.
 - The canvas component receives artboards and optional action buttons. It does not read the catalog.
@@ -575,7 +573,6 @@ Ads use a file list. Store categories use the grouped previews described above.
 | Path | Why |
 | --- | --- |
 | `dist/` | Deleted and rebuilt. |
-| `worker/.generated/` | Share manifest written by the build. |
 | `preview/synced/**` | Owned by sync. Hand edits fail the next sync until the files are moved out. |
 | `.od/`, `.od-manifest.json`, `.od-frames/`, `*.artifact.json` | Written by OpenDesign. |
 | Portal links inside generated viewers | The build rewrites `dist/<app>/index.html`. |
@@ -597,7 +594,7 @@ PRD files live in `projects/<app>/prd/`. Sync does not read or overwrite them. T
 | HTML | Read in an iframe at the document's own layout, not a phone frame. Prefer that version's `index.html`, otherwise the first HTML file. Several HTML files can be switched. Legacy prefers `prd/index.html`. |
 | Other documents | Markdown, PDF, Word, Excel, TXT, and similar files are a download list: original name, type, icon, size, and a download button. They are not previewed in the page. |
 | Dependencies | CSS, JavaScript, images, and fonts used by an HTML PRD are copied with the page and omitted from the document list. `version.json` is metadata only. |
-| Auth | PRD files use the same password gate as the rest of the private site. A screen share token does not open them. |
+| Visibility | Published PRDs and attachments are accessible to everyone who can reach the site. Check every version before deploying. |
 
 `version.json` is not a listed document. Download responses set a content disposition for non-HTML PRD files.
 
@@ -656,7 +653,7 @@ Official references cited by the component notes: [Chrome concepts](https://deve
 
 ## 10. Commands
 
-All commands run from the repository root (`.`). Append npm options after `--`. For Node scripts append arguments directly. Use one argument alternative at a time. A dash means no additional argument is needed. The build effects below include replacing `dist/` and writing `worker/.generated/share-files.json`.
+All commands run from the repository root (`.`). Append npm options after `--`. For Node scripts append arguments directly. Use one argument alternative at a time. A dash means no additional argument is needed. The build effects below include replacing `dist/`.
 
 For the exact entry points and chained commands, see [package.json](package.json). Tests use local fixtures. The browser suites need a Chrome installation or a compatible executable selected via `CHROME_BIN`.
 
@@ -672,8 +669,8 @@ For the exact entry points and chained commands, see [package.json](package.json
 
 | Command | Purpose | Directory | Arguments | Output | Side effects |
 | --- | --- | --- | --- | --- | --- |
-| `npm run build` | Generate site | `.` | — | Project and file counts | Replaces dist/ and share manifest |
-| `npm run dev` | Test login locally | `.` | `--port N` | Worker URL | Build + local Wrangler state |
+| `npm run build` | Generate site | `.` | — | Project and file counts | Replaces dist/ |
+| `npm run dev` | Run the local Worker | `.` | `--port N` | Worker URL | Build + local Wrangler state |
 | `npm run deploy` | Deploy all apps | `.` | — | Wrangler result | Build + remote update, approval required |
 
 ### Tests and maintenance
@@ -720,10 +717,10 @@ Run report-producing scripts in a disposable checkout. Output files can overwrit
 | `create-project` | A new `projects/<slug>/` only if absent. | See [Project Management](#5-project-management). Exit code 1. |
 | `node scripts/integrations/opendesign/bind.mjs` | External folder registration and local binding fields. | Check pending registration before retrying. |
 | `node scripts/integrations/opendesign/sync.mjs` | `preview/synced/`, binding files, locks, and staging directories. | Previous synced preview kept. Exit code 1. |
-| `build` | Deletes `dist/`, then recreates it. Writes `worker/.generated/share-files.json`. | Broken screen references exit 1 after printing `错误：`. Warnings for a missing default page, missing page-config file, or missing prototype do not fail the build. |
-| `dev` | Same as build, then a local Wrangler process. | Wrangler prints bind or config errors. Missing `PORTAL_PASSWORD` or `SESSION_SECRET` makes the Worker return the config error page. |
+| `build` | Deletes `dist/`, then recreates it. | Broken screen references exit 1 after printing `错误：`. Warnings for a missing default page, missing page-config file, or missing prototype do not fail the build. |
+| `dev` | Same as build, then a local Wrangler process. | Wrangler prints bind or config errors. |
 | `dev:static` | Same as build, then a Node static server. | If port 8787 is busy and no port was requested, it listens on an ephemeral port and prints that URL. A requested busy port fails. |
-| `deploy` | Build, then remote `wrangler deploy`. | Non-zero wrangler status stops the process. Does not read `.dev.vars` into production secrets. |
+| `deploy` | Build, then remote `wrangler deploy`. | Non-zero wrangler status stops the process. |
 | `node scripts/integrations/opendesign/publish.mjs` | Adapter sync followed by a full portal deployment. | Stops on a failed step or no eligible projects. |
 
 All deployment and publishing commands change the remote Worker. Run them only on explicit request.
@@ -746,47 +743,8 @@ All deployment and publishing commands change the remote Worker. Run them only o
 | `assets.html_handling` | `auto-trailing-slash` |
 | `assets.not_found_handling` | `none` |
 | `assets.run_worker_first` | `true` |
-| `ratelimits[0]` | Name `LOGIN_LIMIT`, namespace `1001`, 10 requests per 60 seconds |
 
 The custom domain is not stored in this file. `workers_dev: false` and `preview_urls: false` mean this config does not publish a workers.dev hostname or a Preview URL. A hostname is attached outside this file, when someone deploys with that account setting.
-
-The rate limit is an account-level counter keyed by `CF-Connecting-IP` in the Worker. It is not memory inside one isolate. A missing or throwing limiter fails closed: login is rejected, and an already valid session can still be used.
-
-### Secrets
-
-The Worker reads:
-
-| Name | Required | Use |
-| --- | --- | --- |
-| `PORTAL_PASSWORD` | Yes, for any Worker request | The single shared password. There is no username, database, or third-party login. |
-| `SESSION_SECRET` | Yes | HMAC key for the session cookie. Use a random value, for example a Base32 string. |
-| `SHARE_SECRET` | Required to issue or verify share links | Separate random secret. Rotating it invalidates existing share links immediately. |
-
-With Python 3 (optional), generate a 32-byte Base32 `SESSION_SECRET` (56 characters, including padding `=`):
-
-```bash
-python3 -c 'import os,base64; print(base64.b32encode(os.urandom(32)).decode())'
-```
-
-Local file, repository root, gitignored:
-
-```bash
-PORTAL_PASSWORD=
-SESSION_SECRET=
-SHARE_SECRET=
-```
-
-The file name is `.dev.vars`. Do not commit it. `.env` and `.env.*` are also gitignored.
-
-Only with explicit approval and after [checking the target Worker](#14-deployment), use Wrangler to enter production secrets interactively. Keep secret values out of command arguments and the repository.
-
-```bash
-npx wrangler secret put PORTAL_PASSWORD
-npx wrangler secret put SESSION_SECRET
-npx wrangler secret put SHARE_SECRET
-```
-
-Changing `PORTAL_PASSWORD` or `SESSION_SECRET` invalidates cookies already issued. No database cleanup is required. Changing a secret does not by itself redeploy code. Changing the rate-limit block in `wrangler.jsonc` takes effect on the next deploy.
 
 ### Optional OpenDesign environment
 
@@ -808,20 +766,13 @@ Per-file meta `opendesignportal-label`, `opendesignportal-group`, `opendesignpor
 
 ## 12. Local Development
 
-For local login, fill the three values in `.dev.vars` (section 11), run `npm run dev -- --port 54431` on a free port, open the printed URL and enter `PORTAL_PASSWORD`. Test a signed link without a session. Use only disposable local values.
-
-Two local servers exist. They are not interchangeable.
+Run `npm run dev:static` for everyday design work or `npm run dev -- --port 54431` to test the Worker on a free port. Open the printed address directly. Neither command requires a local environment file.
 
 | | `npm run dev` | `npm run dev:static` |
 | --- | --- | --- |
 | Process | Wrangler local Worker | `scripts/dev.mjs` |
-| Auth | Password, session cookie, share links | None |
 | Bind address | `127.0.0.1`. The script does not pass `--port`. Wrangler prints the URL. Its usual local port is 8787. | `127.0.0.1:8787`, or another free port if 8787 is taken and you did not pass `--port` |
-| Share links | Issued for the current local origin and port | Not available |
-| Copy Prompt | Repository paths and a 24-hour URL if signing succeeds | Paths only, with Copy URL disabled in the dialog |
-| When to use | Login and share-link checks | Looking at static preview files |
-
-The static server answers `POST /__portal/share` with `{"localOnly":true}`. This response lets the viewer offer file paths without issuing a token or granting access to any URL.
+| When to use | Check Worker routing, headers and downloads | Preview files locally |
 
 `scripts/dev.mjs` serves `dist/` with `serve-static` extensions `html` and `htm`, so `/<app>/screens/home` and `/<app>/screens/home.html` both resolve. That middleware redirects a directory URL to a trailing slash. Deployed HTML follows `auto-trailing-slash` in `wrangler.jsonc`.
 
@@ -839,30 +790,15 @@ Preview pages use relative paths.
 
 CI can install, create, test, build, run the local Worker, and deploy from checked-in files without OpenDesign. A remote deployment still needs authorization and Cloudflare credentials.
 
-## 13. Authentication and Sharing
+## 13. Sharing and Access
 
-One password protects the deployed site and the local Worker.
+Design Workspace does not currently include built-in authentication or access control. Locally, you can open the workspace directly without signing in. Public deployments are accessible to anyone who can reach the deployed site.
 
-| Item | Value |
-| --- | --- |
-| Cookie name | `opendesignportal_session` |
-| Lifetime | 30 days |
-| Flags | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/` |
-| Login | `POST /__portal/login` |
-| Logout | `POST /__portal/logout`. The viewer button clears the current browser cookie. |
-| Rate limit | `LOGIN_LIMIT`, 10 attempts per 60 seconds per `CF-Connecting-IP` |
-| Share issue | `POST /__portal/share` on the Worker while logged in. `Origin` must be this site. |
-| Share use | `GET` or `HEAD` with the `share` query on one screen URL |
-| Share lifetime | 24 hours |
-| Cache | Private and shared responses use `Cache-Control: private, no-store`. Shared responses also set `Referrer-Policy: no-referrer`. |
+If restricted access is required, users can choose access control provided by their own hosting environment.
 
-The cookie's middle segment is an HMAC of the current password. Changing the password or `SESSION_SECRET` invalidates old cookies.
+**Review the whole build.** A direct link opens one screen, but visitors can also browse other projects, PRDs, prototypes and assets in the same build. Links have no built-in expiry. Check files even if they have no navigation entry. Remove private material from the build inputs and rebuild before publishing.
 
-A logged-in viewer can issue a link for one screen that is in the build manifest. The holder, including a coding agent, can read that screen with GET or HEAD. The link can be forwarded. Until it expires, it points at whatever is currently published at that URL.
-
-The build collects same-project scripts, styles, images, fonts, media, and animation data referenced by shareable screens and puts those assets on the public list, together with `/favicon.ico`, `/assets/app-icon-512.png`, and `/assets/portal.webmanifest`. A public asset response that is HTML is not served. PRD files, the portal shell, component HTML, and prototype HTML still require a session.
-
-`assets.run_worker_first` sends requests through the Worker first.
+The Worker serves only `GET` and `HEAD` from the `ASSETS` binding. Other methods return `405`. Project creation and editing happen locally. The site has no upload, administration or source editing API. The Worker preserves asset MIME types, marks downloadable PRD documents as attachments and sets `Referrer-Policy: no-referrer`. HTML and downloads use `private, no-store`. Static styles, scripts and media revalidate on reuse.
 
 Build also writes:
 
@@ -873,7 +809,7 @@ Build also writes:
 
 Deployment is optional and remote. Do not run it without an explicit request.
 
-**Verify the target before publishing.** The configured Worker identifier is `opendesignportal`. Check the intended Cloudflare account, live Worker name, custom domain, and secret bindings. A different name may target a different Worker. Cloning the repository does not migrate deployments, domains, or secrets.
+**Verify the target before publishing.** Check the intended Cloudflare account, live Worker name (`opendesignportal`), domain and any hosting access rules. If an existing deployment contains private work, restrict access at the host or exclude that material before updating it.
 
 | Command | Effect |
 | --- | --- |
@@ -883,17 +819,13 @@ Deployment is optional and remote. Do not run it without an explicit request.
 
 Use `npm run deploy` with no extra arguments. This deploys the entire current workspace without external sync. A slug passed to the optional adapter limits sync only.
 
-The deploy command does not upload `.dev.vars`. Production passwords must already be secrets, or login returns the config error page.
-
 Cloudflare Workers Builds, if connected to this repository, uses:
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Root directory: the repository root
 
-Login on the deployed site needs `PORTAL_PASSWORD` and `SESSION_SECRET`. Share links also need `SHARE_SECRET`.
-
-`worker/.generated/share-files.json` lists the screen URLs and public asset URLs for that build. A screen that computes asset names in script can declare those files with a relative preload so the reference scan can see them.
+A screen that computes asset names in script can declare those files with a relative preload so the reference scan can see them.
 
 ## 15. Testing and Benchmarks
 
@@ -901,11 +833,11 @@ Login on the deployed site needs `PORTAL_PASSWORD` and `SESSION_SECRET`. Share l
 
 ### Stage 05 · 2026-12-12
 
-New projects and Demo have independent v1 native components. Demo reuses them across eight screens. Run `npm run test:components` to exercise real interactions, repeat mounting, version conflicts, independent documents and edits followed by a rebuild and reload. The extra version exists only in a temporary fixture. `npm run test:canvas` also checks a signed page in a fresh browser context. See the [Stage 05 Implementation Report](stage-05-implementation-report.md).
+New projects and Demo have independent v1 native components. Demo reuses them across eight screens. Run `npm run test:components` to exercise real interactions, repeat mounting, version conflicts, independent documents and edits followed by a rebuild and reload. The extra version exists only in a temporary fixture. `npm run test:canvas` now checks a direct page link in a fresh browser context. See the [Stage 05 Implementation Report](stage-05-implementation-report.md).
 
 ### Stage 04 · 2026-12-12
 
-Project creation and the default build and publishing paths now use local files. The optional adapter owns external binding and export. Copy Prompt can hand off a screen through its repository path without a signing service. See the [Stage 04 Implementation Report](stage-04-implementation-report.md) for the dependency audit, compatibility notes, test results, and verification limits.
+Project creation and the default build and publishing paths now use local files. The optional adapter owns external binding and export. Copy Prompt can hand off a screen through its repository path. See the [Stage 04 Implementation Report](stage-04-implementation-report.md) for the dependency audit, compatibility notes, test results, and verification limits.
 
 Run `npm test` for repository tests and `npm run build` to check the local catalog and references.
 
@@ -969,14 +901,12 @@ The sum of first-valid-paint times across 11 groups was 748.7 ms old and 1,006.6
 | Missing app or stale preview | Check `projects/my-app/preview/index.html` and the slug. Run `npm run build`, confirm the app count and reload `/` with search cleared. Edit sources, never `dist/`. |
 | Missing page or assets | Open `/my-app/screens/home.html` directly. Inspect Network for 404s, check exact case and relative paths, then check the Screens group and any `screens.config.js` overrides. |
 | Plain component text | Open `/my-app/#components`. Verify both v1 entries return 200, the script uses `type="module"` and the page console has no module errors. Use HTTP instead of `file://`. |
-| Hosted assets return 404 or login HTML | Check the request path against `dist/`. Serve from the domain root. Compare signed and logged-in access with `worker/.generated/share-files.json`. Correct source references and rebuild before an authorized redeploy. |
+| Hosted assets return 404 | Compare the request path with `dist/`. Serve from the domain root. Correct source references and rebuild before an authorized redeploy. |
 | `<slug> 被锁定` | Wait for the current project operation. If that process is gone, remove the empty `.opendesignportal-<slug>.lock` directory and retry. |
 | Build prints `错误：` and exits 1 | A screen reference does not resolve, or a synced manifest entry is missing. The message includes the path. |
 | Build warns about a default page or prototype | The meta or page-config path is not in the catalog. The build still finishes. |
-| Local Worker shows a config error | `.dev.vars` needs `PORTAL_PASSWORD` and `SESSION_SECRET`. Share also needs `SHARE_SECRET`. |
-| Login returns 429 | The `LOGIN_LIMIT` binding counted 10 attempts in 60 seconds for that IP. |
-| Login returns 503 | The limiter binding is missing or threw. This fails closed. |
-| Copy Prompt contains only file paths | Expected in static preview. To issue a signed URL, use the authenticated Worker and check `SHARE_SECRET`. |
+| Worker returns 503 | Verify the `ASSETS` binding and rebuild `dist/`. Check Wrangler logs for asset errors. |
+| A reviewer cannot open a copied URL | Loopback links only work on your machine. Copy the deployed address or provide the source and its relative assets. |
 | Blank canvas | Check the original URL and console. Without native support, expect the portal iframe fallback after `unsupported`. |
 | A screen looks clipped or missing images in the canvas | See the snapshot limits in [HTML Canvas](#9-html-canvas). Cross-origin images, `url()` assets, and `display: none` content are not painted. |
 | `npm run dev` and `dev:static` disagree about ports | They are different servers. See [Local Development](#12-local-development). |
@@ -996,7 +926,7 @@ The sum of first-valid-paint times across 11 groups was 748.7 ms old and 1,006.6
 
 Read [AGENTS.md](AGENTS.md) before editing. For an app task, also read that app's `AGENTS.md` and `DESIGN.md`. Unfilled `DESIGN.md` entries are not decisions. Do not invent colors, type, spacing, radius, shadow, icons, components, or interaction rules for those blanks.
 
-Do not deploy, publish, or run `wrangler secret put` unless the user explicitly asks. Do not commit secrets, `.dev.vars`, or conversation logs.
+Do not deploy, publish or change remote settings without an explicit request. Do not commit secrets, environment files or conversation logs.
 
 **Quick reference.** Follow the root and app rules first. For `my-app` use `projects/my-app/preview/screens/home.html` and the two matching v1 imports in [Create your first UI](#create-your-first-ui). Keep changes out of `portal/`, `components/html-canvas/`, `scripts/`, `worker/`, `_template/` and unrelated projects. Verify `/my-app/#screens` and the original page. For component edits run `npm run test:components`. For authorized Core or integration boundary changes run `npm test` and `npm run build`. Report failed or skipped checks separately.
 
@@ -1007,13 +937,13 @@ Use the [Component Reuse Protocol](AGENTS.md#component-reuse-protocol) for scree
 1. For a fresh checkout, run `npm ci` from the repository root. For a new project, replace `my-app` in `npm run create-project -- my-app` with the requested slug. Existing projects can be edited directly.
 2. Read the app rules, `project.json` if present, the relevant `prd/` version, and the existing preview files. Check `preview/index.html` for page settings and `screens.config.js` for screen overrides. Keep each app's visual decisions separate.
 3. Make scoped source edits within that app. Put runnable files in [Design Assets](#7-design-assets) locations. Use relative paths under `preview/`. Keep original references and historical requirements intact.
-4. Start `npm run dev:static` or rebuild with `npm run build` and reload a running server. Open `/` and `/<app-name>/`. Verify the affected tabs, links, and asset requests in a browser. For login and signed sharing, use `npm run dev` with local secrets.
-5. For handoff, open the screen's AI button and copy the prompt. A local recipient needs access to the referenced HTML and assets. Treat signed links as temporary access credentials. Do not log or commit them.
+4. Start `npm run dev:static` or rebuild with `npm run build` and reload a running server. Open `/` and `/<app-name>/`. Verify the affected tabs, links, and asset requests in a browser. Use `npm run dev` to check Worker routing and headers.
+5. For handoff, open the screen's AI button and copy the prompt. A local recipient needs access to the referenced HTML and assets.
 6. If asked to commit, include the full current change except gitignored files, including generated exports and their manifest when present.
 
 ### Generated files and optional tools
 
-Never hand-edit `dist/`, `worker/.generated/`, or `preview/synced/`. A prompt can point at a generated preview for reference. Change its original source. Only when the user chooses external export, follow [OpenDesign Integration](#6-opendesign-integration). Preserve tool metadata and rebuild after a successful export.
+Never hand-edit `dist/` or `preview/synced/`. A prompt can point at a generated preview for reference. Change its original source. Only when the user chooses external export, follow [OpenDesign Integration](#6-opendesign-integration). Preserve tool metadata and rebuild after a successful export.
 
 ### PRD versions
 
@@ -1023,7 +953,6 @@ Put a new formal requirements version in a new `prd/vX.Y/` directory with the fu
 
 - `npm run deploy`
 - `node scripts/integrations/opendesign/publish.mjs`
-- `npx wrangler secret put …`
 - Editing another app or `shared/`
 - Deleting an app directory, a PRD version, or a lock that might still be live
 - Force-pushing, or any other remote Git operation the user did not ask for

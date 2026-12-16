@@ -78,69 +78,30 @@ function screenByArtboard(artboard) {
     || null;
 }
 
-const shareEndpoint = "/__portal/share";
-let lastShare = null;
-let promptItem = null;
-
-async function screenShare(item) {
-  const source = screenFileUrl(item?.href, location.href);
-  if (!source) throw new Error(t("noSelection"));
-  // Reuse one freshly issued link across the toolbar and dialog.
-  if (lastShare?.source === source && Date.now() - lastShare.issued < 60_000) return lastShare.url;
-  const response = await fetch(shareEndpoint, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path: new URL(source).pathname }),
-  });
-  const result = await response.json().catch(() => null);
-  if (result?.localOnly) throw new Error(t("localOnly"));
-  if (!response.ok || !result?.url) throw new Error(result?.error || t("shareError"));
-  const url = new URL(result.url, location.origin);
-  if (url.origin !== location.origin || url.pathname !== new URL(source).pathname || !url.searchParams.get("share")) {
-    throw new Error(t("invalidUrl"));
-  }
-  lastShare = { source, url: url.href, issued: Date.now() };
-  return url.href;
-}
-
 function shareStatus(id, message) {
   const status = $(id);
   status.textContent = message;
   status.hidden = !message;
 }
 
-async function openPrompt(item) {
+function openPrompt(item) {
   const dialog = $("prompt-dialog");
   const field = $("prompt-text");
   if (!dialog || !field || !item) return;
-  promptItem = item;
-  delete dialog.dataset.url;
+  const url = screenFileUrl(item.href, location.href);
+  dialog.dataset.url = url;
   $("prompt-screen").textContent = item.label || item.file;
-  field.value = "";
   setMessage($("prompt-copy"), "copyPrompt");
   setMessage($("prompt-copy-url"), "copyUrl");
-  field.disabled = $("prompt-copy").disabled = $("prompt-copy-url").disabled = true;
-  shareStatus("prompt-status", "正在生成分享链接…");
-  controller?.setGeometrySuspended(true);
-  if (!dialog.open) dialog.showModal();
-  let url = "";
-  let message = "";
-  try {
-    url = await screenShare(item);
-  } catch (error) {
-    message = error.message + " 可复制包含本地文件路径的提示词。";
-  }
-  if (!dialog.open || promptItem !== item) return;
-  if (url) dialog.dataset.url = url;
   field.value = implementationPrompt({
     projectName: metaContent("opendesignportal-project-name"), screenName: item.label || item.file,
     slug: location.pathname.split("/")[1], file: item.file,
     url, width: item.width, height: item.height, componentVersion: item.componentVersion,
   });
-  field.disabled = $("prompt-copy").disabled = false;
   $("prompt-copy-url").disabled = !url;
-  shareStatus("prompt-status", message);
+  shareStatus("prompt-status", "");
+  controller?.setGeometrySuspended(true);
+  if (!dialog.open) dialog.showModal();
 }
 
 function projectChromeName() {
@@ -165,12 +126,9 @@ function screenPromptButton(artboard) {
 
 const copyTimers = new WeakMap();
 
-async function writeClipboard(pendingText) {
-  // Reserve clipboard access during the click, including browsers that end
-  // transient activation while the Worker is signing the URL.
+async function writeClipboard(text) {
   if (navigator.clipboard?.write && typeof ClipboardItem === "function") {
-    const blob = pendingText.then(text => new Blob([text], { type: "text/plain" }));
-    blob.catch(() => {});
+    const blob = new Blob([text], { type: "text/plain" });
     try {
       await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
       return true;
@@ -178,7 +136,6 @@ async function writeClipboard(pendingText) {
       // Try the text-only clipboard on browsers with partial ClipboardItem support.
     }
   }
-  const text = await pendingText;
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -203,14 +160,15 @@ async function writeClipboard(pendingText) {
   }
 }
 
-async function copyFrom(button, getText, idle, status) {
+async function copyFrom(button, text, idle, status) {
   if (button.disabled) return;
   button.disabled = true;
   clearTimeout(copyTimers.get(button));
   setMessage(button, "copying");
   shareStatus(status, "");
   try {
-    if (!await writeClipboard(getText())) throw new Error(t("clipboardError"));
+    if (!text) throw new Error(t("noSelection"));
+    if (!await writeClipboard(text)) throw new Error(t("clipboardError"));
     setMessage(button, "copied");
     copyTimers.set(button, setTimeout(() => {
       setMessage(button, idle);
@@ -355,8 +313,6 @@ function updateChrome(route) {
   if (tools) tools.hidden = viewMode !== "canvas";
   const copy = $("screen-copy-url");
   copy.hidden = !canvas || !selectedScreen();
-  copy.dataset.i18nTitle = route.category === "screens" ? "shareHint" : "urlHint";
-  copy.title = t(copy.dataset.i18nTitle);
   $("stage")?.classList.toggle("is-dotted", canvas);
   syncPrdVersionControl(route);
 }
@@ -1429,11 +1385,7 @@ $("fit").addEventListener("click", () => controller?.fitAll());
 $("screen-copy-url").addEventListener("click", () => {
   const item = selectedScreen();
   if (!item) return;
-  // Marketing assets stay behind the portal login.
-  const getUrl = parseRoute().category === "screens"
-    ? () => screenShare(item)
-    : async () => screenFileUrl(item.href, location.href);
-  copyFrom($("screen-copy-url"), getUrl, "copyUrl", "share-status");
+  copyFrom($("screen-copy-url"), screenFileUrl(item.href, location.href), "copyUrl", "share-status");
 });
 $("reset").addEventListener("click", () => {
   if (controller) resetScreensView(controller);
@@ -1448,24 +1400,14 @@ $("prompt-close").addEventListener("click", () => {
   if (dialog?.open) dialog.close();
 });
 $("prompt-dialog").addEventListener("close", () => {
-  promptItem = null;
   controller?.setGeometrySuspended(false);
 });
-for (const [id, label] of [["prompt-copy", "copyPrompt"], ["prompt-copy-url", "copyUrl"]]) {
-  $(id).addEventListener("click", () => copyFrom($(id), async () => {
-    const dialog = $("prompt-dialog");
-    const item = promptItem;
-    const field = $("prompt-text");
-    if (id === "prompt-copy" && !dialog.dataset.url) return field.value;
-    const url = await screenShare(item);
-    if (!dialog.open || promptItem !== item) throw new Error("当前画板已切换。");
-    if (dialog.dataset.url) field.value = field.value.replaceAll(dialog.dataset.url, () => url);
-    dialog.dataset.url = url;
-    if (id === "prompt-copy-url") return url;
-    if (!field.value.includes(url)) field.value += "\n\nHTML 设计稿地址：\n" + url;
-    return field.value;
-  }, label, "prompt-status"));
-}
+$("prompt-copy").addEventListener("click", () => {
+  copyFrom($("prompt-copy"), $("prompt-text").value, "copyPrompt", "prompt-status");
+});
+$("prompt-copy-url").addEventListener("click", () => {
+  copyFrom($("prompt-copy-url"), $("prompt-dialog").dataset.url, "copyUrl", "prompt-status");
+});
 window.addEventListener("hashchange", render);
 window.addEventListener("popstate", render);
 render();

@@ -12,12 +12,6 @@ const serve = serveStatic(dist, { extensions: ["html", "htm"], fallthrough: fals
 
 export const server = createServer((request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://127.0.0.1");
-  // Local previews can hand off repository paths but cannot issue access tokens.
-  if (request.method === "POST" && pathname === "/__portal/share") {
-    response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    response.end(JSON.stringify({ localOnly: true }));
-    return;
-  }
   const disposition = prdContentDisposition(pathname);
   if (disposition) response.setHeader("Content-Disposition", disposition);
   serve(request, response, error => {

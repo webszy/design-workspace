@@ -29,7 +29,7 @@
 10. [命令](#10-命令)
 11. [配置](#11-配置)
 12. [本地开发](#12-本地开发)
-13. [认证与分享](#13-认证与分享)
+13. [分享与访问范围](#13-分享与访问范围)
 14. [部署](#14-部署)
 15. [测试与性能记录](#15-测试与性能记录)
    - [已知限制](#已知限制)
@@ -144,15 +144,15 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 
 **按需分享。** 到这里已可以独立完成本地设计。
 
-- **本地预览。** `npm run dev:static` 仅监听回环地址，无登录保护。把本机地址发给别人无法让对方访问。
-- **静态构建。** `npm run build` 重新生成 `dist/`，包含门户、所有发现的项目预览、资源和 PRD，并写入 `worker/.generated/share-files.json`。单独托管 `dist/` 没有密码校验或签名访问控制。
-- **自主部署。** 已实现的路径是 Cloudflare Workers 配合静态资源。逐个检查所有项目中的私人 PRD、敏感业务信息、凭证和非公开资源。先从待部署内容中排除敏感材料。部分页面资源可公开访问（第 13 节）。核对账号、域名和密钥（第 11、14 节）。仅在明确授权后运行 `npm run deploy`。在配置好的域名登录，打开 `/my-app/`，选择页面并复制 24 小时链接。在未登录的浏览器中检查链接，将它视为可转交的访问凭证。
+- **本地预览。** 运行 `npm run dev:static`，直接打开终端显示的回环地址。该地址仅限本机使用。
+- **静态构建。** 运行 `npm run build` 重建 `dist/`。检查门户、所有项目预览、资源和 PRD。发布前排除私人文件、凭证和敏感数据。
+- **自主部署。** 核对[访问范围](#13-分享与访问范围)、Cloudflare 账号、Worker 名称和域名。仅在明确授权后运行 `npm run deploy`。在部署域名打开 `/my-app/`，选择页面并点击 **复制链接**。
 
 ## 3. 架构
 
 ### 当前架构
 
-**Core** 直接读取项目文件。创建命令复制本地模板。构建发现预览和 PRD，在 `dist/` 生成门户与各 App 工作台，并写入 `worker/.generated/share-files.json`。静态服务器和带认证的 Worker 使用同一份构建结果。可以直接交付项目文件和 Copy Prompt，无需部署。
+**Core** 直接读取项目文件。创建命令复制本地模板。构建发现预览和 PRD，在 `dist/` 生成门户与各 App 工作台。两种本地服务使用同一份构建结果。可以直接交付项目文件和提示词，无需部署。
 
 **Integration** 可复用 Core 的文件处理和项目锁。Core 不导入具体适配器。可选的 [OpenDesign 集成](#6-opendesign-集成)把 HTML 和资源输出到本地 `preview/synced/`。构建读取已有产物，无需验证外部项目 ID、连接 daemon 或发起导出。项目文件可供不同 Agent 和设计体系使用，各 App 自行决定视觉规范。
 
@@ -163,15 +163,15 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 | `scripts/build.mjs` | 删除并重新生成 `dist/`，把清单写入每个项目工作台，并检查页面引用。 |
 | `scripts/projects.mjs`、`scripts/create-project.mjs` | 项目发现、字段校验、目录锁和本地脚手架。 |
 | `scripts/integrations/opendesign/` | 可选的 CLI 发现、目录绑定、导出和同步后发布。 |
-| `components/html-canvas/` | 在浏览器里绘制同源 HTML 的组件。门户是它的一个宿主。组件不了解清单或登录。 |
-| `worker/` | 密码会话、速率限制和签名的设计稿链接。`worker/entry.js` 载入生成的分享清单并调用 `worker/index.js`。 |
-| `wrangler.jsonc` | Worker 名称、资源绑定和登录速率限制绑定。这里不保存自定义域名。 |
+| `components/html-canvas/` | 在浏览器里绘制同源 HTML 的组件。门户是它的一个宿主。组件不了解清单。 |
+| `worker/` | `worker/entry.js` 调用 `worker/index.js` 的只读处理函数，提供静态资源，设置响应头并处理 PRD 下载。 |
+| `wrangler.jsonc` | Worker 名称、资源绑定和 HTML 路由。自定义域名单独管理。 |
 
 `assets.run_worker_first` 为 `true`，所以部署后的请求先进入 Worker，再访问静态资源。`npm run dev:static` 不运行这个 Worker。
 
 构建把 html-canvas 的运行时模块和 `styles.css` 复制到 `dist/html-canvas/`。它不复制 `components/html-canvas/examples/` 或 `components/html-canvas/benchmark/`。
 
-构建会读取 `project.json` 中的项目信息。该文件、`DESIGN.md`、`AGENTS.md`、`README.md`、`references/`、`shared/`、`.od/`、环境文件和密钥都不会复制到 `dist/`。
+构建从 `project.json` 读取项目信息。预览文件过滤会排除项目元数据文件、`DESIGN.md`、`AGENTS.md`、`README.md`、`references/`、`shared/` 和隐藏路径。分享前请检查完整产物，构建无法识别页面或资源内的敏感内容。
 
 ### 规划架构
 
@@ -194,9 +194,7 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 ├── portal.png
 ├── worker/
 │   ├── entry.js
-│   ├── index.js
-│   ├── session.js
-│   └── share.js
+│   └── index.js
 ├── components/html-canvas/
 │   ├── tests/
 │   └── benchmark/
@@ -469,7 +467,7 @@ preview/
 3. 没有同职责组件且需要跨页复用时，在对应版本下创建 `<name>/index.js`、`styles.css` 和 `README.md`。在版本入口引入并注册类，在版本样式表导入样式。元素名称使用项目命名空间，选择器限定在组件内。
 4. 在 `preview/components/v/<版本>/<name>.html` 中按现有示例加载同一入口。提供标题、`description`、`odp-variants`、`odp-states` 和 `odp-api` 元数据、`template#usage` 以及带 `data-component-root` 的测量根节点。`preview.js` 和 `preview.css` 只供示例使用。其他组件预览保留原有卡片。
 
-**构建和交付。** 构建沿用项目相对路径，运行文件进入 `dist/<app>/assets/components/v/1/`，示例进入 `dist/<app>/components/v/1/`。本地交付页面时附带相对依赖，必要时另外提供源码目录的 README。Worker 沿用可分享页面的公开依赖清单，递归识别静态模块和 CSS 引用，包括 `icon/paths.js` 中的本地 SVG。不会公开整个版本目录。示例 HTML 和仅供预览的辅助文件仍需会话。组件 README 不进入构建。静态开发服务本身不鉴权。
+**构建和交付。** 构建沿用项目相对路径，运行文件进入 `dist/<app>/assets/components/v/1/`，示例进入 `dist/<app>/components/v/1/`。本地交付页面时附带相对依赖，必要时另外提供源码目录的 README。部署后的示例和辅助文件均可直接访问。组件 README 不进入构建。
 
 ### 页面清单
 
@@ -488,7 +486,7 @@ preview/
 | `marketing/ads/` | ads | Ads |
 | 其他 HTML | screens | Screens |
 
-App Store 和 Google Play 各自使用独立画布，按目录或配置分组展示 HTML 画板。复制的商店链接需要登录访问。广告保留文件列表。
+App Store 和 Google Play 各自使用独立画布，按目录或配置分组展示 HTML 画板。广告保留文件列表。
 
 App Store 也按原始尺寸展示 `preview/marketing/app-store/<语言代码>/` 下的编号 PNG。每种语言独立分组，按数字升序排列。同一排从左到右依次为 `1.png`、`1-a.png`、`1-b.png` 等，下一编号另起一排。变体后缀支持单个字母 a–z。同名 SVG 供编辑使用，不单独展示。
 
@@ -555,8 +553,8 @@ Hash 路由：
 - 全屏 Loading 统计首屏可见页面，画布发出 `ready` 后收起。
 - Screens 使用 `render-mode="cached"`。自动布局每行 4 个画板。
 - 滚轮、触控板和原生滚动条可以浏览后续行。Ctrl 或 Command 加滚轮缩放。工具栏有 Fit All、重置视图和打开原页面。
-- 点击画板标题的 AI 按钮打开提示词。**Copy Prompt** 包含项目、页面文件、任务、编辑约束和验证步骤。静态预览或签名失败时，仍可复制带仓库路径的提示词，不附加分享地址。
-- 已登录且签名成功时，提示词会附上该页面的 24 小时链接。**Copy URL** 需要签名链接。工具栏使用当前选中的页面，弹窗使用对应的画板。
+- 点击画板标题的 AI 按钮打开提示词。**Copy Prompt** 包含项目、页面文件、任务、编辑约束和验证步骤。
+- **复制链接** 在工具栏中复制所选页面地址，在提示词弹窗中复制当前画板地址。**复制提示词** 包含该直链及源文件路径。回环地址只能在本机使用。
 - 浏览器没有 HTML-in-Canvas API 时，工作台按清单中的设备尺寸排列 iframe。按钮仍在卡片标题上。
 - Screen 的 `description` 画在该页面下方，12px，最多两行。页面缩放时说明保持 CSS 尺寸。没有说明的页面保持原来的间距。浏览器没有 HTML-in-Canvas 时，iframe 列表在每个页面下方显示同一段说明。
 - 画布组件接收 Artboard 和可选的操作按钮。它不读取清单。
@@ -575,7 +573,6 @@ Components：
 | 路径 | 原因 |
 | --- | --- |
 | `dist/` | 会被删除并重新构建。 |
-| `worker/.generated/` | 构建写入的分享清单。 |
 | `preview/synced/**` | 由同步拥有。手改会导致下一次同步失败，直到这些文件被移出。 |
 | `.od/`、`.od-manifest.json`、`.od-frames/`、`*.artifact.json` | 由 OpenDesign 写入。 |
 | 生成工作台里的门户链接 | 构建会重写 `dist/<app>/index.html`。 |
@@ -597,7 +594,7 @@ PRD 文件位于 `projects/<app>/prd/`。同步不读取、不覆盖它们。构
 | HTML | 在 iframe 中按文档自己的版式阅读，不限制成手机尺寸。优先打开该版本的 `index.html`，否则打开第一份 HTML。有多份 HTML 时可以切换。Legacy 优先打开 `prd/index.html`。 |
 | 其他文档 | Markdown、PDF、Word、Excel、TXT 及同类文件是下载列表：原始文件名、类型、图标、大小和下载按钮。不在页面里预览。 |
 | 依赖 | HTML PRD 使用的 CSS、JavaScript、图片和字体会随页面复制，但不列入文档列表。`version.json` 只作为版本信息。 |
-| 认证 | PRD 与站点其他私有内容使用同一套密码。设计稿分享令牌不能打开它们。 |
+| 可见范围 | 任何能访问站点的人都能查看已部署的 PRD 和附件。部署前逐一检查所有版本。 |
 
 `version.json` 不是列出的文档。非 HTML 的 PRD 下载会设置 content disposition。
 
@@ -656,7 +653,7 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 
 ## 10. 命令
 
-所有命令均在仓库根目录（`.`）运行。npm 命令的额外参数写在 `--` 后，Node 脚本直接追加参数。斜线分隔的参数选其一。破折号表示无需额外参数。下表的构建包括重建 `dist/` 和写入 `worker/.generated/share-files.json`。
+所有命令均在仓库根目录（`.`）运行。npm 命令的额外参数写在 `--` 后，Node 脚本直接追加参数。斜线分隔的参数选其一。破折号表示无需额外参数。下表的构建包括重建 `dist/`。
 
 各命令的脚本入口和执行顺序见 [package.json](package.json)。测试使用本地样例。浏览器测试需要安装 Chrome，或用 `CHROME_BIN` 指定兼容的可执行文件。
 
@@ -672,8 +669,8 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 
 | 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
 | --- | --- | --- | --- | --- | --- |
-| `npm run build` | 生成站点 | `.` | — | 项目与文件统计 | 重建 dist/ 和分享清单 |
-| `npm run dev` | 本地验证登录 | `.` | `--port N` | Worker 地址 | 构建并写入本地 Wrangler 状态 |
+| `npm run build` | 生成站点 | `.` | — | 项目与文件统计 | 重建 dist/ |
+| `npm run dev` | 启动本地 Worker | `.` | `--port N` | Worker 地址 | 构建并写入本地 Wrangler 状态 |
 | `npm run deploy` | 部署全部项目 | `.` | — | Wrangler 结果 | 构建并更新远端，需授权 |
 
 ### 测试与维护
@@ -720,10 +717,10 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 | `create-project` | 仅在目录不存在时新建 `projects/<slug>/`。 | 见[项目管理](#5-项目管理)。退出码 1。 |
 | `node scripts/integrations/opendesign/bind.mjs` | 外部目录注册和本地绑定字段。 | 重试前检查待确认的注册结果。 |
 | `node scripts/integrations/opendesign/sync.mjs` | `preview/synced/`、绑定文件、锁和暂存目录。 | 保留上一份同步预览。退出码 1。 |
-| `build` | 删除 `dist/` 后重建。写入 `worker/.generated/share-files.json`。 | 设计稿引用损坏时，打印 `错误：` 后以状态 1 退出。默认页、页面配置文件或原型缺失只产生警告，不会让构建失败。 |
-| `dev` | 与 build 相同，然后启动本地 Wrangler 进程。 | Wrangler 打印绑定或配置错误。缺少 `PORTAL_PASSWORD` 或 `SESSION_SECRET` 时，Worker 返回配置错误页。 |
+| `build` | 删除 `dist/` 后重建。 | 设计稿引用损坏时，打印 `错误：` 后以状态 1 退出。默认页、页面配置文件或原型缺失只产生警告，不会让构建失败。 |
+| `dev` | 与 build 相同，然后启动本地 Wrangler 进程。 | Wrangler 打印绑定或配置错误。 |
 | `dev:static` | 与 build 相同，然后启动 Node 静态服务器。 | 8787 被占用且没有指定端口时，改听一个临时端口并打印该地址。指定的端口被占用则失败。 |
-| `deploy` | 构建，然后远程执行 `wrangler deploy`。 | wrangler 非零状态会停止进程。不会把 `.dev.vars` 读成生产密钥。 |
+| `deploy` | 构建，然后远程执行 `wrangler deploy`。 | wrangler 非零状态会停止进程。 |
 | `node scripts/integrations/opendesign/publish.mjs` | 集成同步后部署整个门户。 | 任一步失败或无可同步项目时停止。 |
 
 所有部署和发布命令都会改变远程 Worker。仅在用户明确要求时运行。
@@ -746,47 +743,8 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 | `assets.html_handling` | `auto-trailing-slash` |
 | `assets.not_found_handling` | `none` |
 | `assets.run_worker_first` | `true` |
-| `ratelimits[0]` | 名称 `LOGIN_LIMIT`，namespace `1001`，每 60 秒 10 次 |
 
 自定义域名不写在这个文件里。`workers_dev: false` 和 `preview_urls: false` 表示这份配置不发布 workers.dev 主机名，也不发布 Preview URL。主机名在本文件之外，由实际部署时的账号设置附加。
-
-速率限制是 Worker 里按 `CF-Connecting-IP` 计数的账号级计数器。它不是单个 isolate 里的内存。绑定缺失或调用抛错时失败关闭：登录被拒绝，已经有效的会话仍可使用。
-
-### 密钥
-
-Worker 读取：
-
-| 名称 | 是否必需 | 用途 |
-| --- | --- | --- |
-| `PORTAL_PASSWORD` | 任何 Worker 请求都需要 | 唯一的共享密码。没有用户名、数据库或第三方登录。 |
-| `SESSION_SECRET` | 需要 | 会话 Cookie 的 HMAC 密钥。使用随机值，例如 Base32 随机串。 |
-| `SHARE_SECRET` | 签发或校验分享链接时需要 | 独立的随机密钥。轮换后，已有分享链接立即失效。 |
-
-使用 Python 3（可选）生成 32 字节的 Base32 `SESSION_SECRET`（56 个字符，包含填充 `=`）：
-
-```bash
-python3 -c 'import os,base64; print(base64.b32encode(os.urandom(32)).decode())'
-```
-
-本地文件放在仓库根目录，已被 Git 忽略：
-
-```bash
-PORTAL_PASSWORD=
-SESSION_SECRET=
-SHARE_SECRET=
-```
-
-文件名是 `.dev.vars`。不要提交。`.env` 和 `.env.*` 也被 Git 忽略。
-
-得到明确授权且核对过[目标 Worker](#14-部署)后，才可通过 Wrangler 交互写入生产密钥。不要把密钥写入命令参数或仓库。
-
-```bash
-npx wrangler secret put PORTAL_PASSWORD
-npx wrangler secret put SESSION_SECRET
-npx wrangler secret put SHARE_SECRET
-```
-
-修改 `PORTAL_PASSWORD` 或 `SESSION_SECRET` 会使已经发出的 Cookie 失效。不需要清理数据库。修改密钥本身不会重新部署代码。修改 `wrangler.jsonc` 里的速率限制块，要到下一次部署才生效。
 
 ### 可选的 OpenDesign 环境变量
 
@@ -808,20 +766,13 @@ npx wrangler secret put SHARE_SECRET
 
 ## 12. 本地开发
 
-验证本地登录时，在 `.dev.vars` 中填写第 11 节的三个值，选择空闲端口运行 `npm run dev -- --port 54431`。打开输出的网址，用 `PORTAL_PASSWORD` 登录，再用未登录的窗口检查签名链接。仅使用临时本地测试值。
-
-本地有两套服务器。它们不能互相替代。
+日常设计运行 `npm run dev:static`。测试 Worker 时可选择空闲端口运行 `npm run dev -- --port 54431`。直接打开输出的网址即可。两种方式都无需本地环境配置文件。
 
 | | `npm run dev` | `npm run dev:static` |
 | --- | --- | --- |
 | 进程 | Wrangler 本地 Worker | `scripts/dev.mjs` |
-| 认证 | 密码、会话 Cookie、分享链接 | 无 |
 | 绑定地址 | `127.0.0.1`。脚本不传 `--port`。Wrangler 打印 URL。它常用的本地端口是 8787。 | `127.0.0.1:8787`；如果 8787 被占用且没有传 `--port`，则改用空闲端口 |
-| 分享链接 | 按当前本机来源和端口签发 | 不可用 |
-| Copy Prompt | 本地路径，签名成功时附加 24 小时链接 | 仅本地路径，弹窗禁用 Copy URL |
-| 适用场景 | 检查登录和分享链接 | 查看静态预览文件 |
-
-静态服务器对 `POST /__portal/share` 返回 `{"localOnly":true}`，让工作台提供本地文件交付。此响应不会签发令牌或授予任何 URL 的访问权限。
+| 适用场景 | 检查 Worker 路由、响应头和下载行为 | 查看本地预览文件 |
 
 `scripts/dev.mjs` 用 `serve-static` 提供 `dist/`，扩展名是 `html` 和 `htm`，所以 `/<app>/screens/home` 和 `/<app>/screens/home.html` 都能打开。该中间件会把目录地址重定向到带结尾斜线的地址。部署后的 HTML 遵循 `wrangler.jsonc` 里的 `auto-trailing-slash`。
 
@@ -839,30 +790,15 @@ npx wrangler secret put SHARE_SECRET
 
 CI 可以在没有 OpenDesign 的情况下基于仓库文件安装依赖、创建项目、测试、构建、运行本地 Worker 和部署。远程部署仍需授权和 Cloudflare 凭据。
 
-## 13. 认证与分享
+## 13. 分享与访问范围
 
-部署站点和本地 Worker 共用一个密码。
+Design Workspace 目前不提供内置身份验证或访问控制。本地启动后可以直接使用，无需登录。公开部署后的内容可由能够访问该站点的任何人查看。
 
-| 项目 | 值 |
-| --- | --- |
-| Cookie 名 | `opendesignportal_session` |
-| 有效期 | 30 天 |
-| 标志 | `HttpOnly`、`Secure`、`SameSite=Lax`、`Path=/` |
-| 登录 | `POST /__portal/login` |
-| 退出 | `POST /__portal/logout`。工作台按钮清除当前浏览器的 Cookie。 |
-| 速率限制 | `LOGIN_LIMIT`，每个 `CF-Connecting-IP` 每 60 秒 10 次 |
-| 签发分享 | 在 Worker 登录后 `POST /__portal/share`。`Origin` 必须是当前站点。 |
-| 使用分享 | 在一张设计稿 URL 上用 `share` 查询参数做 `GET` 或 `HEAD` |
-| 分享有效期 | 24 小时 |
-| 缓存 | 私有页和分享页使用 `Cache-Control: private, no-store`。分享页同时设置 `Referrer-Policy: no-referrer`。 |
+如需限制访问范围，用户可以自行使用部署环境提供的外部访问控制机制。
 
-Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` 会使旧 Cookie 失效。
+**检查完整构建产物。** 直链打开单个页面，访问者也可以浏览同一构建中的其他项目、PRD、原型和资源。链接没有内置有效期。即使文件没有导航入口，也应逐一核对。发布前从构建输入中排除私人内容并重新构建。
 
-已登录的工作台可以为构建清单中的一张设计稿签发链接。持有人，包括 Coding Agent，可以用 GET 或 HEAD 读取该设计稿。链接可以转发。到期前，它指向该地址当前发布的内容。
-
-构建会收集可分享设计稿引用的同项目脚本、样式、图片、字体、媒体和动画数据，把这些资源放进公开清单，并加上 `/favicon.ico`、`/assets/app-icon-512.png` 和 `/assets/portal.webmanifest`。公开资源如果是 HTML，则不会被提供。PRD、门户外壳、组件 HTML 和原型 HTML 仍然需要会话。
-
-`assets.run_worker_first` 让请求先经过 Worker。
+Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `405`。创建项目和编辑源文件均在本地完成。站点没有上传、管理或编辑源码的接口。Worker 保留资源 MIME 类型，为可下载的 PRD 文档设置附件响应头，并设置 `Referrer-Policy: no-referrer`。HTML 和下载文件使用 `private, no-store`，样式、脚本和媒体文件复用前需重新验证缓存。
 
 构建还会写入：
 
@@ -873,7 +809,7 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 部署是可选的远程操作。没有明确要求时不要运行。
 
-**发布前核对目标。** 仓库中的 Worker 标识仍为 `opendesignportal`。请先核对目标 Cloudflare 账号、线上 Worker 名称、自定义域名和密钥绑定。若名称不一致，部署可能指向另一个 Worker。不能据此认定已有部署、域名或密钥已经迁移。
+**发布前核对目标。** 核对 Cloudflare 账号、线上 Worker 名称（`opendesignportal`）、域名和托管环境的访问规则。如果旧站点包含私人内容，请在更新前通过托管环境限制访问或排除这些内容。
 
 | 命令 | 作用 |
 | --- | --- |
@@ -883,17 +819,13 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 运行 `npm run deploy` 时不追加参数。此命令部署当前工作树中的整个门户，不做外部同步。可选适配器的项目标识只限定同步范围。
 
-部署命令不会上传 `.dev.vars`。生产密码必须已经是密钥，否则登录会返回配置错误页。
-
 如果 Cloudflare Workers Builds 连接了本仓库，使用：
 
 - 构建命令：`npm run build`
 - 部署命令：`npx wrangler deploy`
 - 根目录：仓库根目录
 
-部署后的登录需要 `PORTAL_PASSWORD` 和 `SESSION_SECRET`。分享链接还需要 `SHARE_SECRET`。
-
-`worker/.generated/share-files.json` 列出该次构建的设计稿 URL 和公开资源 URL。设计稿如果用脚本拼接资源名，可以用相对路径的 preload 把这些文件标出来，让引用扫描能够看到。
+设计稿如果用脚本拼接资源名，可以用相对路径的 preload 把这些文件标出来，让引用扫描能够看到。
 
 ## 15. 测试与性能记录
 
@@ -901,11 +833,11 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 ### Stage 05 · 2026-12-12
 
-新项目与 Demo 各自维护 v1 原生组件。Demo 的八张页面已复用本项目的组件。`npm run test:components` 验证真实交互、重复挂载、版本冲突、独立文档和修改源码后的构建与重载。额外版本只在临时测试目录中存在。`npm run test:canvas` 还会在独立匿名浏览器上下文中打开签名页面。详见 [Stage 05 实施报告](stage-05-implementation-report.md)。
+新项目与 Demo 各自维护 v1 原生组件。Demo 的八张页面已复用本项目的组件。`npm run test:components` 验证真实交互、重复挂载、版本冲突、独立文档和修改源码后的构建与重载。额外版本只在临时测试目录中存在。`npm run test:canvas` 现在会在独立浏览器上下文中打开页面直链。详见 [Stage 05 实施报告](stage-05-implementation-report.md)。
 
 ### Stage 04 · 2026-12-12
 
-项目创建、默认构建和发布流程使用本地文件。外部绑定与导出由可选适配器负责。没有签名服务时，Copy Prompt 可通过仓库路径交付页面。[Stage 04 实施报告](stage-04-implementation-report.md)记录了依赖审计、兼容性说明、测试结果和未验证项。
+项目创建、默认构建和发布流程使用本地文件。外部绑定与导出由可选适配器负责。Copy Prompt 可通过仓库路径交付页面。[Stage 04 实施报告](stage-04-implementation-report.md)记录了依赖审计、兼容性说明、测试结果和未验证项。
 
 运行 `npm test` 执行仓库测试，运行 `npm run build` 检查本地清单和资源引用。
 
@@ -969,14 +901,12 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 | 项目缺失或修改不生效 | 核对 `projects/my-app/preview/index.html` 和标识。编辑源文件，勿改 `dist/`。运行 `npm run build` 核对项目数，在 `/` 清空搜索并刷新。 |
 | 页面或资源缺失 | 直接打开 `/my-app/screens/home.html`。在网络面板查 404，核对文件名大小写与相对路径，再检查分组及 `screens.config.js` 覆盖配置。 |
 | 组件只显示文字 | 打开 `/my-app/#components`，检查 v1 两个入口均返回 200、脚本使用 `type="module"`，页面控制台无模块错误。用 HTTP 访问，勿直接打开 `file://`。 |
-| 部署后资源报 404 或返回登录页 | 比对请求路径与 `dist/`，确认从域名根路径提供站点。对照 `worker/.generated/share-files.json` 比较签名访问和登录访问。修正源文件引用并重建，获授权后再部署。 |
+| 部署后资源报 404 | 比对请求路径与 `dist/`，确认从域名根路径提供站点。修正源文件引用并重建，获授权后再部署。 |
 | `<slug> 被锁定` | 等待当前项目操作结束。那个进程已经不在时，删除空的 `.opendesignportal-<slug>.lock` 目录后重试。 |
 | 构建打印 `错误：` 并以状态 1 退出 | 设计稿引用无法解析，或同步清单中的文件缺失。信息里包含路径。 |
 | 构建警告默认页或原型 | meta 或页面配置的路径不在清单中。构建仍会完成。 |
-| 本地 Worker 显示配置错误 | `.dev.vars` 需要 `PORTAL_PASSWORD` 和 `SESSION_SECRET`。分享还需要 `SHARE_SECRET`。 |
-| 登录返回 429 | `LOGIN_LIMIT` 绑定统计到该 IP 在 60 秒内已有 10 次尝试。 |
-| 登录返回 503 | 限制器绑定缺失或抛错。这是失败关闭。 |
-| Copy Prompt 只有文件路径 | 静态预览的预期行为。需要签名链接时，请使用已登录的 Worker 并检查 `SHARE_SECRET`。 |
+| Worker 返回 503 | 检查 `ASSETS` 绑定，重新构建 `dist/`，查看 Wrangler 日志中的资源错误。 |
+| 对方无法打开复制的地址 | 回环地址只在本机有效。请复制部署后的地址，或交付源文件及其相对依赖。 |
 | 画布空白 | 检查原页面地址和控制台。浏览器缺少原生支持时，门户收到 `unsupported` 后应回退到 iframe。 |
 | 画布里的页面被裁切或缺少图片 | 见 [HTML Canvas](#9-html-canvas) 的快照限制。跨域图片、`url()` 资源和 `display: none` 的内容不会被绘制。 |
 | `npm run dev` 和 `dev:static` 的端口不一致 | 它们是两套服务器。见 [本地开发](#12-本地开发)。 |
@@ -996,7 +926,7 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 修改前阅读 [AGENTS.md](AGENTS.md)。任务属于某个 App 时，还要阅读该 App 的 `AGENTS.md` 和 `DESIGN.md`。`DESIGN.md` 里待填写的条目没有设计决策。不要为这些空白编造色彩、字体、间距、圆角、阴影、图标、组件或交互规则。
 
-用户没有明确要求时，不要部署、发布，也不要运行 `wrangler secret put`。不要提交密钥、`.dev.vars` 或对话记录。
+用户没有明确要求时，不要部署、发布或修改远程配置。不要提交密钥、环境文件或对话记录。
 
 **速查。** 以根目录和项目规范为准。目标为 `my-app` 时使用 `projects/my-app/preview/screens/home.html`，按[创建第一个 UI 设计](#创建第一个-ui-设计)加载同一版本的两项 v1 入口。设计任务不改 `portal/`、`components/html-canvas/`、`scripts/`、`worker/`、`_template/` 或无关项目。核对 `/my-app/#screens` 和原始页面。改组件后运行 `npm run test:components`。经授权修改 Core 或集成边界后运行 `npm test` 和 `npm run build`。分别报告失败项和跳过项。
 
@@ -1007,13 +937,13 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 1. 首次检出后在仓库根目录运行 `npm ci`。新项目用目标标识替换 `npm run create-project -- my-app` 中的 `my-app`。已有项目可以直接编辑。
 2. 阅读 App 规范、已有的 `project.json`、对应版本的 `prd/` 和现有预览文件。查阅 `preview/index.html` 中的页面设置及 `screens.config.js` 中的页面覆盖配置。各 App 的视觉决策相互独立。
 3. 仅在目标 App 内修改任务涉及的源文件。把可运行文件放到[设计资产](#7-设计资产)中列出的目录。`preview/` 内使用相对路径。保护原始参考和历史需求。
-4. 启动 `npm run dev:static`。已有服务运行时执行 `npm run build` 并刷新浏览器。打开 `/` 和 `/<app-name>/`，验证受影响的栏目、链接和资源请求。检查登录和签名分享时，使用本地密钥运行 `npm run dev`。
-5. 交付时点击页面上的 AI 按钮并复制提示词。本地接收方需要能够读取对应的 HTML 和资源。签名链接属于临时访问凭据，不写入日志或提交记录。
+4. 启动 `npm run dev:static`。已有服务运行时执行 `npm run build` 并刷新浏览器。打开 `/` 和 `/<app-name>/`，验证受影响的栏目、链接和资源请求。使用 `npm run dev` 检查 Worker 路由和响应头。
+5. 交付时点击页面上的 AI 按钮并复制提示词。本地接收方需要能够读取对应的 HTML 和资源。
 6. 用户要求提交时，除 Git 忽略的文件外，把当前变更全部纳入同一次提交。如有导出产物，同时提交产物和清单。
 
 ### 生成文件和可选工具
 
-不要手改 `dist/`、`worker/.generated/` 或 `preview/synced/`。提示词可能指向用于对照的生成预览，编辑时应修改原始源文件。仅当用户选择外部导出时，按 [OpenDesign 集成](#6-opendesign-集成)操作。保留工具元数据，导出成功后再构建。
+不要手改 `dist/` 或 `preview/synced/`。提示词可能指向用于对照的生成预览，编辑时应修改原始源文件。仅当用户选择外部导出时，按 [OpenDesign 集成](#6-opendesign-集成)操作。保留工具元数据，导出成功后再构建。
 
 ### 处理 PRD 版本
 
@@ -1023,7 +953,6 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 - `npm run deploy`
 - `node scripts/integrations/opendesign/publish.mjs`
-- `npx wrangler secret put …`
 - 修改另一个 App 或 `shared/`
 - 删除 App 目录、PRD 版本，或可能仍在使用的锁
 - 强制推送，或用户没有要求的其他远程 Git 操作

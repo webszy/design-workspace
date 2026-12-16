@@ -60,7 +60,7 @@ function cssUrls(text) {
   return urls;
 }
 
-function scriptRefs(text, document, shareAssets) {
+function scriptRefs(text, document, includeAssetOptions) {
   const refs = [];
   // Literal asset URLs used by browser modules, workers and fetch.
   const modules = /(?:\b(?:import|export)\s+(?:[^;'"]*?\s+from\s*)?|\bimport\s*\(\s*)["']((?:\.{1,2}\/|\/|https?:)[^"']+)["']/g;
@@ -69,7 +69,7 @@ function scriptRefs(text, document, shareAssets) {
   for (const match of text.matchAll(modules)) refs.push({ url: match[1] });
   for (const match of text.matchAll(assets)) refs.push({ url: match[1], owner: match[2] ? undefined : document });
   for (const match of text.matchAll(attributes)) refs.push({ url: match[1], owner: document });
-  if (shareAssets) {
+  if (includeAssetOptions) {
     // Asset options passed to components and animation players at runtime.
     const options = /\b(?:icon|path|src|poster)\s*:\s*["']((?:\.{1,2}\/|\/)[^"'\s]+)["']/g;
     const owner = /\b(?:document\.currentScript\.src|import\.meta\.url)\b/.test(text) ? undefined : document;
@@ -96,11 +96,11 @@ function srcsetUrls(value) {
   return urls;
 }
 
-export function references(file, text, document = file, shareAssets = false) {
+export function references(file, text, document = file, includeAssetOptions = false) {
   const refs = [];
   function add(url, navigation = false) { if (url) refs.push({ url, navigation }); }
   if (/\.css$/i.test(file)) { cssUrls(text).forEach(url => add(url)); return refs; }
-  if (/\.m?js$/i.test(file)) return scriptRefs(text, document, shareAssets);
+  if (/\.m?js$/i.test(file)) return scriptRefs(text, document, includeAssetOptions);
   let base;
   function visit(node) {
     const tag = node.tagName;
@@ -114,7 +114,7 @@ export function references(file, text, document = file, shareAssets = false) {
     if (tag === "style" || (tag === "script" && /^(?:|module|(?:application|text)\/javascript)$/.test(attrs.type || ""))) {
       const code = node.childNodes?.map(child => child.value || "").join("") || "";
       if (tag === "style") cssUrls(code).forEach(url => add(url));
-      else refs.push(...scriptRefs(code, document, shareAssets));
+      else refs.push(...scriptRefs(code, document, includeAssetOptions));
     }
     if (tag === "script" && attrs.type === "importmap") {
       const map = JSON.parse(node.childNodes?.[0]?.value || "{}");

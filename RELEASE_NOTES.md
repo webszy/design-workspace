@@ -29,7 +29,7 @@ Local First · Ownership · Git First · Open Web Standards · Agent Agnostic ·
 - **Explore Daylist.** Follow a product brief to eight mobile screens. Compare related screens, try the interactive checklist and inspect the components behind it.
 - **Design locally.** Create projects from a template. Edit HTML, CSS and JavaScript, reuse native Web Components and track changes with Git. You can also copy a screen-specific prompt for an agent of your choice.
 - **Preview multiple screens.** Native HTML-in-Canvas rendering is **experimental**. The viewer uses individual frames when the browser lacks the API. Open a page or prototype to test interactions.
-- **Share on your terms.** Build a static site locally. An optional configured Cloudflare Worker adds password access and signed links for one screen that expire after 24 hours.
+- **Share on your terms.** Build a static site locally. You can host it with Cloudflare Workers and copy a direct link to a screen.
 
 ### Getting Started
 
@@ -59,7 +59,7 @@ We plan to simplify setup and iteration, evolve the portal toward Vue 3, Vite an
 
 - Editing requires working with source files. There is no built-in visual editor yet. Daylist’s checklist resets on reload.
 - Canvas behavior depends on browser support. The dialog regression test missed a close event when closing with Escape and reopening immediately.
-- A build can include **every project’s screens, assets and requirements**. Inspect the output before sharing. Static hosting alone provides no access control.
+- A build can include **every project’s screens, assets and requirements**. Inspect the output before sharing. Anyone who can reach the site can view the entire build. Use your hosting environment to restrict access.
 - Static HTTP serving and the Worker have been tested locally. Production deployment, subpath hosting, Cloudflare Pages, GitHub Pages and Vercel remain unverified.
 
 ### Feedback
@@ -87,7 +87,7 @@ Design Workspace 是一个属于你自己的开源、本地优先 UI 设计工�
 - **体验 Daylist。** 从产品需求跳转到 8 张移动端画板，对比相关页面，试用交互清单，查看背后的组件实现。
 - **在本地设计。** 从模板创建项目，编辑 HTML、CSS 和 JavaScript，复用原生 Web Components，并用 Git 记录变化。也可以复制当前页面的提示词，交给自己选择的 Agent。
 - **预览多个页面。** 原生 HTML-in-Canvas 渲染属于**实验性能力**。浏览器缺少这一接口时，工作台会改用独立内嵌页面。请打开原页面或原型测试交互。
-- **自主分享。** 在本地构建静态站点。按需配置 Cloudflare Worker 后，可通过密码控制访问，并为单个页面生成 24 小时有效的签名链接。
+- **自主分享。** 在本地构建静态站点。可按需通过 Cloudflare Workers 托管站点并复制页面直链。
 
 ### 开始使用
 
@@ -117,7 +117,7 @@ npm run build
 
 - 目前需要编辑源文件，尚无内置可视化编辑器。Daylist 交互清单会在刷新后重置。
 - 画布体验取决于浏览器支持情况。在对话框回归测试中，按 Escape 关闭后立即重新打开时出现了关闭事件漏记。
-- 构建产物可能包含**所有项目的画板、资源和需求文档**。分享前请检查完整产物。单纯的静态托管不提供访问控制。
+- 构建产物可能包含**所有项目的画板、资源和需求文档**。分享前请检查完整产物。能访问站点的人可以查看整个构建产物。如需限制访问，请在托管环境中配置。
 - 静态 HTTP 服务和 Worker 已在本地验证。生产部署、子路径托管、Cloudflare Pages、GitHub Pages 和 Vercel 尚未验证。
 
 ### 反馈与参与

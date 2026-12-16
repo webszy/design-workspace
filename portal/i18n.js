@@ -1,6 +1,5 @@
 const messages = {
   language: { zh: "语言", en: "Language" },
-  logout: { zh: "退出", en: "Sign out" },
   workspace: {
     zh: "属于你自己的开源、本地优先 UI 设计工作台。",
     en: "Your own open-source, local-first UI design workspace.",
@@ -37,15 +36,11 @@ const messages = {
   page: { zh: "页面", en: "Page" },
   copyPrompt: { zh: "复制提示词", en: "Copy Prompt" },
   copyUrl: { zh: "复制链接", en: "Copy URL" },
-  shareHint: { zh: "复制当前页面的 24 小时分享链接", en: "Copy a 24-hour share link for this page" },
-  urlHint: { zh: "复制当前文件地址（需登录）", en: "Copy the current file URL (sign-in required)" },
+  urlHint: { zh: "复制当前文件地址", en: "Copy the current file URL" },
   copying: { zh: "复制中…", en: "Copying…" },
   copied: { zh: "已复制", en: "Copied" },
   clipboardError: { zh: "未能写入剪贴板，请重试。", en: "Could not copy to the clipboard. Please try again." },
   noSelection: { zh: "请选择可分享的设计稿。", en: "Select a design to share." },
-  localOnly: { zh: "静态预览不提供签名分享链接。", en: "Signed links are unavailable in static previews." },
-  shareError: { zh: "无法生成分享链接，请通过 Worker 打开工作台后重试。", en: "Open the portal through the Worker and try sharing again." },
-  invalidUrl: { zh: "分享服务返回了无效的链接。", en: "The sharing service returned an invalid URL." },
   fit: { zh: "显示全部", en: "Fit All" },
   reset: { zh: "重置视图", en: "Reset view" },
   open: { zh: "在新窗口打开", en: "Open in new window" },
@@ -81,7 +76,7 @@ export function initLanguage(onChange) {
     option.lang = value;
     picker.add(option);
   }
-  document.querySelector(".logout-form").before(picker);
+  document.querySelector(".portal-bar, .viewer-topline").append(picker);
 
   function apply(value) {
     language = value;
