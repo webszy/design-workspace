@@ -10,11 +10,27 @@ Your own open-source, local-first UI design workspace.
 >
 > Design Workspace is currently an early concept preview. Many core features are still under development. Its architecture, functionality, and user experience may evolve as the project develops.
 
-## Vision
+## The Story
 
-We want anyone to be able to clone a repository and have a design space of their own. Sketch out a screen in HTML, try a different layout, and compare the two in your browser. The designs, the decisions behind them, and the project data stay in files you control.
+I'm a developer, not a designer.
 
-Choose the tools you like. You can work entirely on your computer, independent of any online design platform. When you want feedback, you can host the workspace yourself and decide who gets access.
+I've never really learned Figma, never studied design theory, and never even finished a UI tutorial. Still, I've always wanted to design my own stuff.
+
+For years, that meant relying on others. Sometimes it worked out; other times, the result was miles away from what I had in my head. Worse, I'd end up wrestling with layouts that looked fine on a static canvas but felt awkward and painful to actually build in CSS.
+
+I knew exactly what kind of product I wanted to make. I just couldn't get it out of my head and onto the screen by myself.
+
+AI changed that. For the first time, I don't have to wait on someone else—or settle for a UI I'm only half-happy with. Using the web stack I already know, I can throw ideas together, experiment in real code, and tweak things until they finally feel right.
+
+What I really wanted was a design workspace that felt like home to a developer: local-first, versioned with Git, open to whatever tools I like, and easy to share whenever I'm ready.
+
+So I started building **Design Workspace**.
+
+**If you're a dev who has always wanted to design your own products without becoming a full-time designer, I built this for you too.**
+
+**It's still an early preview and plenty of core features are a work in progress—but it's out in the wild, and I'm building it in the open.**
+
+**Clone. Design. Share.**
 
 ## Screenshots
 
@@ -25,6 +41,12 @@ Choose the tools you like. You can work entirely on your computer, independent o
 **Screens** · Compare several UI designs side by side.
 
 ![Daylist screens side by side in the Design Workspace canvas](portal.png)
+
+## Vision
+
+We want anyone to be able to clone a repository and have a design space of their own. Sketch out a screen in HTML, try a different layout, and compare the two in your browser. The designs, the decisions behind them, and the project data stay in files you control.
+
+Choose the tools you like. You can work entirely on your computer, independent of any online design platform. When you want feedback, you can host the workspace yourself and decide who gets access.
 
 ## Design Principles
 
