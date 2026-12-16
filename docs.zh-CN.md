@@ -1,8 +1,8 @@
-[English](docs.md) · [产品介绍](README.zh-CN.md) · [MIT 许可证](LICENSE)
+[English](docs.md) · [产品介绍](README.zh-CN.md) · [MIT 许可证](LICENSE) · [GitHub Issues](https://github.com/webszy/design-workspace/issues)
 
-# OpenDesignPortal
+# Design Workspace
 
-> **早期概念预览 · 克隆、设计、分享。** 本指南介绍当前可用实现。原生画布渲染仍属实验性能力，架构和使用方式可能变化。规划中的功能不属于操作步骤。首次使用请从[本地演示](#2-快速开始)开始。
+> **Early Preview · 早期概念预览 · Clone. Design. Share.** 本指南介绍当前可用实现。原生画布渲染仍属实验性能力，架构和使用方式可能变化。规划中的功能不属于操作步骤。首次使用请从[本地演示](#2-快速开始)开始。
 
 本文件是给人和 Coding Agent 执行的技术参考。产品定位在 [README.zh-CN.md](README.zh-CN.md)。Agent 行为规范在 [AGENTS.md](AGENTS.md)。某个 App 自己的 `AGENTS.md` 和 `DESIGN.md` 仍然约束该 App。
 
@@ -38,9 +38,9 @@
 
 ## 1. 概述
 
-OpenDesignPortal 是一个开源、本地优先的 UI 设计工作台。每个项目都在 `projects/` 下有独立目录。你可以直接在项目文件中设计，在门户预览，自行决定是否部署。无需 AI 服务或第三方设计工具。
+Design Workspace 是一个开源、本地优先的 UI 设计工作台。每个项目都在 `projects/` 下有独立目录。你可以直接在项目文件中设计，在门户预览，自行决定是否部署。无需 AI 服务或第三方设计工具。
 
-[AGENTS.md](AGENTS.md) 规定仓库项目名称为 `openDesignPortal`，产品名称为 OpenDesignPortal。锁定的 Wrangler 4.171.0 拒绝含大写字母的 Worker 名称，所以 `wrangler.jsonc` 仅使用小写部署标识 `opendesignportal`。项目与产品名称保持不变。
+仓库名和 npm 包名均为 `design-workspace`。[wrangler.jsonc](wrangler.jsonc) 保留 Worker 标识 `opendesignportal`，以兼容已有部署绑定。
 
 设计预览页是 HTML、CSS 和 JavaScript。门户不会给这些页面再加一层应用框架。
 
@@ -61,11 +61,11 @@ OpenDesignPortal 是一个开源、本地优先的 UI 设计工作台。每个�
 
 ## 2. 快速开始
 
-**克隆。** 在没有同名 `OpenDesignPortal/` 文件夹的父目录中执行以下命令，下载仓库并进入根目录。
+**克隆。** 在没有同名 `design-workspace/` 文件夹的父目录中执行以下命令，下载仓库并进入根目录。
 
 ```bash
-git clone https://github.com/webszy/OpenDesignPortal.git
-cd OpenDesignPortal
+git clone https://github.com/webszy/design-workspace.git
+cd design-workspace
 ```
 
 **本地启动。** 以下命令均在仓库根目录执行。`npm ci` 根据 `package-lock.json` 安装依赖，会替换已有的 `node_modules/`。安装成功后，第二条命令构建门户并持续运行本地服务。
@@ -873,7 +873,7 @@ Cookie 的中间段是当前密码的 HMAC。修改密码或 `SESSION_SECRET` �
 
 部署是可选的远程操作。没有明确要求时不要运行。
 
-**发布前核对目标。** 仓库中的 Worker 标识已改为小写 `opendesignportal`。请先核对目标 Cloudflare 账号、线上 Worker 名称、自定义域名和密钥绑定。若名称不一致，部署可能指向另一个 Worker。不能据此认定已有部署、域名或密钥已经迁移。
+**发布前核对目标。** 仓库中的 Worker 标识仍为 `opendesignportal`。请先核对目标 Cloudflare 账号、线上 Worker 名称、自定义域名和密钥绑定。若名称不一致，部署可能指向另一个 Worker。不能据此认定已有部署、域名或密钥已经迁移。
 
 | 命令 | 作用 |
 | --- | --- |

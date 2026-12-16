@@ -1,6 +1,6 @@
 # HTML Canvas
 
-把多个同源 HTML 页面画进同一个 Canvas。这个目录不依赖 OpenDesignPortal、OpenDesign、Cloudflare 或某种清单格式。复制整个 `html-canvas/` 目录即可在别的静态页面里使用。
+把多个同源 HTML 页面画进同一个 Canvas。这个目录不依赖 Design Workspace、OpenDesign、Cloudflare 或某种清单格式。复制整个 `html-canvas/` 目录即可在别的静态页面里使用。
 
 渲染使用浏览器原生 HTML-in-Canvas。不使用 html2canvas，也不使用其他 Canvas 框架。
 

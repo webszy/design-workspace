@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Wrangler requires a lowercase service identifier. Product name: OpenDesignPortal.
+  // Design Workspace keeps the existing Worker identifier for deployment compatibility.
   "name": "opendesignportal",
   "main": "worker/entry.js",
   "compatibility_date": "2026-12-05",

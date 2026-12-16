@@ -1,4 +1,4 @@
-# OpenDesignPortal Roadmap
+# Design Workspace Roadmap
 
 [English](#project-status) · [简体中文](#项目状态)
 
@@ -6,7 +6,7 @@
 
 > **Early Preview** · **Clone. Design. Share.**
 >
-> OpenDesignPortal is an early concept preview. We’re sharing it to demonstrate the idea, test an open UI design workflow and learn from real projects. Many core features are still under development. Expect changes to the architecture, features, workflow and user experience. The project is not ready for production use.
+> Design Workspace is an early concept preview. We’re sharing it to demonstrate the idea, test an open UI design workflow and learn from real projects. Many core features are still under development. Expect changes to the architecture, features, workflow and user experience. The project is not ready for production use.
 
 ## Product Vision
 
@@ -96,23 +96,23 @@ This roadmap makes no commitment to a full drag-and-drop or no-code editor, real
 
 Does an independent local workspace fit your design process? How far did you get from cloning to your first screen? Which files were hard to find? Which edit took too much effort, what would you improve first and where would you like to host your designs?
 
-Share experiences, design examples, suggestions, bug reports or deployment notes in [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues). Feedback informs decisions. We can’t promise to adopt every suggestion.
+Share experiences, design examples, suggestions, bug reports or deployment notes in [GitHub Issues](https://github.com/webszy/design-workspace/issues). Feedback informs decisions. We can’t promise to adopt every suggestion.
 
 ## Roadmap Disclaimer
 
-> This roadmap describes the current direction of OpenDesignPortal rather than a fixed delivery schedule. Features, priorities, architecture, and implementation plans may change based on development progress, technical findings, and community feedback.
+> This roadmap describes the current direction of Design Workspace rather than a fixed delivery schedule. Features, priorities, architecture, and implementation plans may change based on development progress, technical findings, and community feedback.
 
 ---
 
-# OpenDesignPortal 产品路线图
+# Design Workspace 产品路线图
 
 [English](#project-status) · [简体中文](#项目状态)
 
 ## 项目状态
 
-> **早期概念预览** · **克隆、设计、分享。**
+> **Early Preview · 早期概念预览** · **Clone. Design. Share.**
 >
-> OpenDesignPortal 目前处于早期概念预览阶段。我们希望通过这次公开展示产品理念，在真实项目中验证开放式 UI 设计工作流，并收集使用反馈。许多核心功能仍在实现中，架构、功能、设计流程和使用体验都可能调整。当前版本尚不适合生产使用。
+> Design Workspace 目前处于早期概念预览阶段。我们希望通过这次公开展示产品理念，在真实项目中验证开放式 UI 设计工作流，并收集使用反馈。许多核心功能仍在实现中，架构、功能、设计流程和使用体验都可能调整。当前版本尚不适合生产使用。
 
 ## 产品愿景
 
@@ -202,8 +202,8 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 
 独立的本地工作台适合你的设计流程吗？从克隆到做出第一张页面，哪一步最费力？哪些文件难找？哪些设计操作最需要简化？你希望优先改进什么，又想在哪里部署？
 
-欢迎通过 [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues) 分享使用体验、设计案例、功能建议、问题报告或部署经验。反馈将帮助我们做出决策，但无法保证每条建议都会进入路线图。
+欢迎通过 [GitHub Issues](https://github.com/webszy/design-workspace/issues) 分享使用体验、设计案例、功能建议、问题报告或部署经验。反馈将帮助我们做出决策，但无法保证每条建议都会进入路线图。
 
 ## 路线图声明
 
-> 本路线图描述 OpenDesignPortal 当前的发展方向，而非固定的功能交付计划。功能范围、开发优先级、技术架构及实现方案可能根据开发进展、技术验证和社区反馈进行调整。
+> 本路线图描述 Design Workspace 当前的发展方向，而非固定的功能交付计划。功能范围、开发优先级、技术架构及实现方案可能根据开发进展、技术验证和社区反馈进行调整。

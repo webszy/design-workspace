@@ -49,7 +49,7 @@ function loginDocument({ error, next }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <title>OpenDesignPortal</title>
+  <title>Design Workspace</title>
   <style>
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
@@ -97,7 +97,7 @@ function loginDocument({ error, next }) {
 </head>
 <body>
   <main>
-    <h1>OpenDesignPortal</h1>
+    <h1>Design Workspace</h1>
     <p class="note">输入密码后进入。不需要用户名。</p>
     ${alert}
     <form method="post" action="/__portal/login">

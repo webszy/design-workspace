@@ -1,19 +1,18 @@
 const messages = {
   language: { zh: "语言", en: "Language" },
   logout: { zh: "退出", en: "Sign out" },
-  note: { zh: "克隆、设计、分享。", en: "Clone. Design. Share." },
   workspace: {
     zh: "属于你自己的开源、本地优先 UI 设计工作台。",
     en: "Your own open-source, local-first UI design workspace.",
   },
   previewInfo: { zh: "Early Preview，查看预览说明", en: "Early Preview details" },
   previewStatus: {
-    zh: "OpenDesignPortal 目前处于早期概念预览阶段，许多核心功能仍在实现中。",
-    en: "OpenDesignPortal is currently an early concept preview. Many core features are still under development.",
+    zh: "Design Workspace 目前处于早期概念预览阶段，许多核心功能仍在实现中。",
+    en: "Design Workspace is currently an early concept preview. Many core features are still under development.",
   },
   repository: {
-    zh: "OpenDesignPortal 的 GitHub 仓库（在新标签页打开）",
-    en: "OpenDesignPortal on GitHub (opens in a new tab)",
+    zh: "Design Workspace 的 GitHub 仓库（在新标签页打开）",
+    en: "Design Workspace on GitHub (opens in a new tab)",
   },
   search: { zh: "搜索", en: "Search" },
   placeholder: { zh: "搜索名称、slug 或简介", en: "Search by name, slug or description" },

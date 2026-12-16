@@ -1,4 +1,4 @@
-# <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> OpenDesignPortal
+# <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> Design Workspace
 
 **English** · [简体中文](README.zh-CN.md) · [Documentation](docs.md) · [MIT License](LICENSE)
 
@@ -8,7 +8,7 @@ Your own open-source, local-first UI design workspace.
 
 > **Early Preview**
 >
-> OpenDesignPortal is currently an early concept preview. Many core features are still under development. Its architecture, functionality, and user experience may evolve as the project develops.
+> Design Workspace is currently an early concept preview. Many core features are still under development. Its architecture, functionality, and user experience may evolve as the project develops.
 
 ## Vision
 
@@ -20,11 +20,11 @@ Choose the tools you like. You can work entirely on your computer, independent o
 
 **Project home** · Search your projects and open a preview.
 
-![An earlier view of the project search and a single project card](homePage.png)
+![Design Workspace project search and the Demo · Daylist card](homePage.png)
 
 **Screens** · Compare several UI designs side by side.
 
-![Detail of an earlier canvas view showing the toolbar and four mobile screens](portal.png)
+![Daylist screens side by side in the Design Workspace canvas](portal.png)
 
 ## Design Principles
 
@@ -33,6 +33,7 @@ Choose the tools you like. You can work entirely on your computer, independent o
 - **Open Web Standards.** HTML, CSS, and JavaScript let you open and edit designs with familiar tools.
 - **Git First.** Review what changed, compare alternatives, and return to an earlier design with Git.
 - **Agent Agnostic.** Use your preferred editor or bring an AI assistant of your choice. AI is optional.
+- **Style Agnostic.** Choose the visual language and components for each project.
 - **Self-hosted.** Decide whether to put your workspace online and control the deployment yourself.
 
 ## Current Capabilities
@@ -50,7 +51,7 @@ Choose the tools you like. You can work entirely on your computer, independent o
 
 **Clone**
 
-1. Clone [OpenDesignPortal](https://github.com/webszy/OpenDesignPortal) to your computer.
+1. Clone [Design Workspace](https://github.com/webszy/design-workspace) to your computer.
 2. Install the dependencies and start the local workspace.
 
 **Design**
@@ -67,6 +68,11 @@ Choose the tools you like. You can work entirely on your computer, independent o
 You can complete the entire design process locally. Deployment and sharing are optional.
 
 ## Getting Started
+
+```bash
+git clone https://github.com/webszy/design-workspace.git
+cd design-workspace
+```
 
 Follow the [Quick Start](docs.md#2-quick-start) to open your first local preview. Try changing the example timer from `25:00` to `15:00`, then rebuild and refresh to see the change.
 
@@ -86,7 +92,7 @@ These are directions we’re exploring, with no fixed delivery dates.
 
 We’re sharing this preview to show what we’ve built and learn how an open, local-first workflow fits real design projects. What did you try? Where did you get stuck? What would make your next iteration easier?
 
-Share your experience, suggest an improvement, or report a bug in [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues). Your feedback will help shape what comes next.
+Share your experience, suggest an improvement, or report a bug in [GitHub Issues](https://github.com/webszy/design-workspace/issues). Your feedback will help shape what comes next.
 
 ## Documentation
 
@@ -94,4 +100,4 @@ The [technical guide](docs.md) covers installation, commands, project structure,
 
 ## License
 
-OpenDesignPortal is licensed under the [MIT License](LICENSE).
+Design Workspace is licensed under the [MIT License](LICENSE).

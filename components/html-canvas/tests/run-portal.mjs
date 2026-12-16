@@ -112,8 +112,12 @@ try {
       const response=await guest.request.get(`${origin}/${slug}/screens/home.html`,{maxRedirects:0});
       assert.equal(response.status(),401);
       const manifest=await context.request.get(origin+'/assets/portal.webmanifest');assert.equal(manifest.status(),200);
-      const name=(await manifest.json()).name;assert.ok(name);
+      const name=(await manifest.json()).name;assert.equal(name,'Design Workspace');
+      assert.equal(await page.title(),name);
+      assert.equal(await page.locator('.portal-brand .brand').innerText(),name);
+      assert.equal(await page.locator('.portal-github').getAttribute('href'),'https://github.com/webszy/design-workspace');
       const label=await link.innerText();assert.ok(label.includes(sampleProject?'示例应用':'Canvas Sample'));await link.click();await ready();
+      assert.equal(await page.locator('.viewer-header .brand').innerText(),name);
       assert.equal(await page.locator('#tab-screens').getAttribute('aria-selected'),'true');return {label,guestStatus:response.status(),manifest:name};
     }finally{await guest.close();}
   });

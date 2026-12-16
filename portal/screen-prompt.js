@@ -12,7 +12,7 @@ export function implementationPrompt({ projectName, screenName, slug, file, url,
     parts.push(`设计尺寸：${Math.round(w)} × ${Math.round(h)}`);
   }
   if (slug && file) {
-    parts.push(`OpenDesignPortal 仓库中的设计稿位于 projects/${slug}/preview/${file}。
+    parts.push(`Design Workspace 仓库中的设计稿位于 projects/${slug}/preview/${file}。
 在该仓库工作时，先读根目录 AGENTS.md，再读 projects/${slug}/ 下的 AGENTS.md、DESIGN.md 和已有的 project.json。只采用已确认的设计决策。
 项目的 prd/ 存放需求，preview/ 下的 screens/、components/、prototypes/、marketing/ 分别存放页面、组件预览、原型和营销素材。静态资源放在 preview/assets/，使用相对路径引用。
 仅编辑本次任务涉及的源文件。保留原始参考、历史 PRD 和其他项目，不手改 preview/synced/、dist/ 或 worker/.generated/。

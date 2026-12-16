@@ -1,6 +1,6 @@
-[中文](docs.zh-CN.md) · [Product overview](README.md) · [MIT License](LICENSE)
+[中文](docs.zh-CN.md) · [Product overview](README.md) · [MIT License](LICENSE) · [GitHub Issues](https://github.com/webszy/design-workspace/issues)
 
-# OpenDesignPortal
+# Design Workspace
 
 > **Early Preview · Clone. Design. Share.** This guide covers the current implementation. Native canvas rendering is experimental. The architecture and workflow may change. Planned features are outside this walkthrough. Start with the [local demo](#2-quick-start).
 
@@ -38,9 +38,9 @@ Facts below come from this repository. Historical measurements keep their origin
 
 ## 1. Overview
 
-OpenDesignPortal is an open-source, local-first UI design workspace. Each app lives under `projects/`. Design directly in these files, preview them in the portal and choose whether to self-host. No AI service or third-party design tool is required.
+Design Workspace is an open-source, local-first UI design workspace. Each app lives under `projects/`. Design directly in these files, preview them in the portal and choose whether to self-host. No AI service or third-party design tool is required.
 
-The project name in [AGENTS.md](AGENTS.md) remains `openDesignPortal`, and the product remains OpenDesignPortal. The locked Wrangler 4.171.0 rejects uppercase Worker names. Only the deployment identifier in `wrangler.jsonc` uses lowercase `opendesignportal`.
+The repository and npm package are named `design-workspace`. The Worker name in [wrangler.jsonc](wrangler.jsonc) stays `opendesignportal` to preserve existing deployment bindings.
 
 Design preview pages are HTML, CSS, and JavaScript. The portal does not add an application framework to those pages.
 
@@ -61,11 +61,11 @@ Cloning and a fresh install normally need network access. Install dev dependenci
 
 ## 2. Quick Start
 
-**Clone.** In a parent directory where `OpenDesignPortal/` does not already exist, clone the repository and enter its root.
+**Clone.** In a parent directory where `design-workspace/` does not already exist, clone the repository and enter its root.
 
 ```bash
-git clone https://github.com/webszy/OpenDesignPortal.git
-cd OpenDesignPortal
+git clone https://github.com/webszy/design-workspace.git
+cd design-workspace
 ```
 
 **Start locally.** Run each command from this root. `npm ci` installs from `package-lock.json` and replaces any existing `node_modules/`. After it succeeds, the second command builds the portal and keeps a local server running.
@@ -873,7 +873,7 @@ Build also writes:
 
 Deployment is optional and remote. Do not run it without an explicit request.
 
-**Verify the target before publishing.** The configured Worker identifier changed to lowercase `opendesignportal`. Check the intended Cloudflare account, live Worker name, custom domain, and secret bindings. A different name may target a different Worker. The local config change gives no assurance that any deployment, domain, or secret has been migrated.
+**Verify the target before publishing.** The configured Worker identifier is `opendesignportal`. Check the intended Cloudflare account, live Worker name, custom domain, and secret bindings. A different name may target a different Worker. Cloning the repository does not migrate deployments, domains, or secrets.
 
 | Command | Effect |
 | --- | --- |

@@ -1,14 +1,14 @@
-# <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> OpenDesignPortal
+# <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> Design Workspace
 
 [English](README.md) · **简体中文** · [技术文档](docs.zh-CN.md) · [MIT 许可证](LICENSE)
 
-**克隆、设计、分享。**
+**Clone. Design. Share.**
 
 属于你自己的开源、本地优先 UI 设计工作台。
 
-> **早期概念预览**
+> **Early Preview · 早期概念预览**
 >
-> OpenDesignPortal 目前处于早期概念预览阶段，许多核心功能仍在实现中。项目架构、功能及使用体验将随着开发持续演进。
+> Design Workspace 目前处于早期概念预览阶段，许多核心功能仍在实现中。项目架构、功能及使用体验将随着开发持续演进。
 
 ## 产品愿景
 
@@ -20,11 +20,11 @@
 
 **项目首页** · 搜索项目，打开预览。
 
-![早期版本的首页，展示搜索框和一张项目卡片](homePage.png)
+![Design Workspace 首页的搜索框与 Demo · Daylist 项目卡片](homePage.png)
 
 **界面预览** · 并排查看多个 UI 设计方案。
 
-![早期版本的画布局部，展示工具栏和四个移动端界面](portal.png)
+![Design Workspace 画布并排展示 Daylist 的移动端界面](portal.png)
 
 ## 设计理念
 
@@ -33,6 +33,7 @@
 - **开放 Web 标准。** 设计采用 HTML、CSS 和 JavaScript，可以用熟悉的工具打开和编辑。
 - **Git 优先。** 用 Git 查看改动、比较方案，或回到之前的设计版本。
 - **自由选择辅助工具。** 用你喜欢的编辑器就能开展设计，也可以按需选用 AI 助手。
+- **风格自由。** 每个项目都可以自行选择视觉风格和组件。
 - **自主部署。** 是否上线由你决定，部署环境由你掌控。
 
 ## 当前能力
@@ -50,7 +51,7 @@
 
 **克隆**
 
-1. 将 [OpenDesignPortal](https://github.com/webszy/OpenDesignPortal) 克隆到自己的电脑。
+1. 将 [Design Workspace](https://github.com/webszy/design-workspace) 克隆到自己的电脑。
 2. 安装依赖，启动本地工作台。
 
 **设计**
@@ -67,6 +68,11 @@
 整个设计过程都可以在本地完成。是否部署、是否分享，由你决定。
 
 ## 开始使用
+
+```bash
+git clone https://github.com/webszy/design-workspace.git
+cd design-workspace
+```
 
 跟随[快速开始](docs.zh-CN.md#2-快速开始)打开第一个本地预览。试着把示例计时器的 `25:00` 改成 `15:00`，重新构建并刷新页面，看看效果。
 
@@ -86,7 +92,7 @@
 
 我们公开这次预览，希望展示产品理念和已有设计成果，也想了解开放、本地优先的工作流在真实项目中是否好用。你尝试了什么？哪一步遇到了困难？怎样能让下一次修改更轻松？
 
-欢迎通过 [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues) 分享体验、提出建议或报告问题。你的反馈将帮助我们判断下一步该做什么。
+欢迎通过 [GitHub Issues](https://github.com/webszy/design-workspace/issues) 分享体验、提出建议或报告问题。你的反馈将帮助我们判断下一步该做什么。
 
 ## 技术文档
 
@@ -94,4 +100,4 @@
 
 ## 开源许可证
 
-OpenDesignPortal 采用 [MIT 许可证](LICENSE)。
+Design Workspace 采用 [MIT 许可证](LICENSE)。

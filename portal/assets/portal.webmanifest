@@ -1,6 +1,6 @@
 {
-  "name": "OpenDesignPortal",
-  "short_name": "OpenDesignPortal",
+  "name": "Design Workspace",
+  "short_name": "Design Workspace",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,4 +1,4 @@
-# OpenDesignPortal v0.1.0-preview.1 — First Public Preview
+# Design Workspace v0.1.0-preview.1 — First Public Preview
 
 > **Local draft · Intended GitHub pre-release**
 >
@@ -14,7 +14,7 @@
 
 **Clone. Design. Share.**
 
-OpenDesignPortal is an open-source, local-first UI design workspace you can customize and self-host. Clone the repository, design in your own project and choose what to share. You can work locally without an account, an AI service or an online design platform.
+Design Workspace is an open-source, local-first UI design workspace you can customize and self-host. Clone the repository, design in your own project and choose what to share. You can work locally without an account, an AI service or an online design platform.
 
 ### Early Concept Preview
 
@@ -33,11 +33,11 @@ Local First · Ownership · Git First · Open Web Standards · Agent Agnostic ·
 
 ### Getting Started
 
-See the [README](https://github.com/webszy/OpenDesignPortal/blob/main/README.md) and [technical guide](https://github.com/webszy/OpenDesignPortal/blob/main/docs.md) for prerequisites. These links follow the default branch. To try this specific preview once published, clone its tag.
+See the [README](https://github.com/webszy/design-workspace/blob/main/README.md) and [technical guide](https://github.com/webszy/design-workspace/blob/main/docs.md) for prerequisites. The commands below use the default branch.
 
 ```sh
-git clone --branch v0.1.0-preview.1 https://github.com/webszy/OpenDesignPortal.git
-cd OpenDesignPortal
+git clone https://github.com/webszy/design-workspace.git
+cd design-workspace
 npm ci
 npm run dev:static
 ```
@@ -64,15 +64,15 @@ We plan to simplify setup and iteration, evolve the portal toward Vue 3, Vite an
 
 ### Feedback
 
-What did you design, and where did you get stuck? Share examples, suggestions, deployment experiences and bug reports in [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues).
+What did you design, and where did you get stuck? Share examples, suggestions, deployment experiences and bug reports in [GitHub Issues](https://github.com/webszy/design-workspace/issues).
 
 ---
 
 ## 首次公开预览
 
-**克隆、设计、分享。**
+**Clone. Design. Share.**
 
-OpenDesignPortal 是一个属于你自己的开源、本地优先 UI 设计工作台，支持自定义和自主部署。克隆仓库后，你可以在自己的项目中直接开展设计，自行决定分享哪些内容。本地设计无需账号、AI 服务或在线设计平台。
+Design Workspace 是一个属于你自己的开源、本地优先 UI 设计工作台，支持自定义和自主部署。克隆仓库后，你可以在自己的项目中直接开展设计，自行决定分享哪些内容。本地设计无需账号、AI 服务或在线设计平台。
 
 ### 早期概念预览
 
@@ -91,11 +91,11 @@ OpenDesignPortal 是一个属于你自己的开源、本地优先 UI 设计工�
 
 ### 开始使用
 
-先阅读[中文 README](https://github.com/webszy/OpenDesignPortal/blob/main/README.zh-CN.md) 和[中文技术文档](https://github.com/webszy/OpenDesignPortal/blob/main/docs.zh-CN.md)，完成环境准备。文档链接指向默认分支。此预览版本发布后，可按标签克隆对应代码。
+先阅读[中文 README](https://github.com/webszy/design-workspace/blob/main/README.zh-CN.md) 和[中文技术文档](https://github.com/webszy/design-workspace/blob/main/docs.zh-CN.md)，完成环境准备。以下命令克隆默认分支。
 
 ```sh
-git clone --branch v0.1.0-preview.1 https://github.com/webszy/OpenDesignPortal.git
-cd OpenDesignPortal
+git clone https://github.com/webszy/design-workspace.git
+cd design-workspace
 npm ci
 npm run dev:static
 ```
@@ -122,4 +122,4 @@ npm run build
 
 ### 反馈与参与
 
-你设计了什么？在哪一步遇到了困难？欢迎通过 [GitHub Issues](https://github.com/webszy/OpenDesignPortal/issues) 分享设计案例、功能建议、部署经验或问题报告。
+你设计了什么？在哪一步遇到了困难？欢迎通过 [GitHub Issues](https://github.com/webszy/design-workspace/issues) 分享设计案例、功能建议、部署经验或问题报告。

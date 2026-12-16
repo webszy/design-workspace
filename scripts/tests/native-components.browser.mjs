@@ -29,6 +29,8 @@ test("native components in an isolated project without adapters", async suite =>
       assert.equal(await picker.inputValue(), "en");
       await page.fill("#query", "sample");
       await picker.selectOption("zh");
+      assert.equal(await page.innerText(".portal-logo"), "Design Workspace");
+      assert.match(await page.textContent("#preview-info"), /Design Workspace 目前处于早期概念预览阶段/);
       assert.equal(await page.inputValue("#query"), "sample");
       assert.equal(await page.textContent("#count"), "1 / 2 个项目");
       await page.click(".portal-card");
@@ -163,6 +165,8 @@ test("native components in an isolated project without adapters", async suite =>
       assert.equal(await modal.evaluate(dialog => dialog.matches(":focus-within")), true);
       await page.keyboard.press("Escape");
       await modal.waitFor({ state: "hidden" });
+      // Escape hides the native dialog before its queued close event reaches the demo.
+      await demo.locator("output").filter({ hasText: /^Closed$/ }).waitFor();
       assert.ok(await trigger.evaluate(button => button === document.activeElement));
       await trigger.press("Enter");
       await demo.getByRole("button", { name: "Discard" }).click();
