@@ -200,6 +200,39 @@ test("native components in an isolated project without adapters", async suite =>
       }), [["open", "", "open", "discard", "open", "", "open", "", "open", "", "open", "done"], false, 0, ""]);
     });
 
+    await suite.test("Escape followed by an immediate reopen completes both dialog cycles", async t => {
+      const standalone = await context.newPage();
+      t.after(() => standalone.close());
+      await standalone.goto(base + "components/v/1/dialog.html");
+      const host = standalone.locator("odp-dialog");
+      await host.evaluate(element => {
+        const dialog = element.querySelector("dialog");
+        const trigger = document.querySelector("#trigger button");
+        element.events = [];
+        element.addEventListener("odp-open", () => element.events.push("open"));
+        element.addEventListener("odp-close", event => element.events.push(event.detail.value));
+        trigger.focus();
+        element.open();
+        // Observe the actual removal of open, before the queued native close event.
+        const observer = new MutationObserver(() => {
+          if (dialog.open) return;
+          observer.disconnect();
+          element.focusReturned = document.activeElement === trigger;
+          element.open();
+        });
+        observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+        dialog.addEventListener("close", () => { dialog.dataset.firstClose = "seen"; }, { once: true });
+      });
+      await standalone.keyboard.press("Escape");
+      await host.locator('dialog[data-first-close="seen"]').waitFor({ state: "attached" });
+      assert.deepEqual(await host.evaluate(element => {
+        const reopened = element.isOpen && element.querySelector("dialog").matches(":modal:focus-within");
+        element.close("done");
+        return [element.events, element.focusReturned, reopened, element.isOpen,
+          document.activeElement === document.querySelector("#trigger button")];
+      }), [["open", "", "open", "done"], true, true, false, true]);
+    });
+
     await suite.test("navigation has one current item, ignores disabled choices and emits one event per change", async () => {
       const nav = frame("tabbar").getByRole("navigation", { name: "Primary" });
       await nav.evaluate(element => {

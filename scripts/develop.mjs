@@ -1,6 +1,6 @@
 import { fork } from "node:child_process";
 import { once } from "node:events";
-import { watch } from "node:fs";
+import { rmSync, watch } from "node:fs";
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -18,6 +18,9 @@ const base = "/__vite/";
 const envFile = fileURLToPath(new URL("./dist/client/env.mjs", import.meta.resolve("vite/package.json")));
 const envURL = "@fs/" + envFile.split(path.sep).join("/").replace(/^\//, "");
 const temp = await realpath(await mkdtemp(path.join(tmpdir(), "design-preview-")));
+// Vite can call process.exit() on SIGTERM before our async shutdown resumes.
+// Only this process owns this directory. Finish cleanup synchronously on exit.
+process.once("exit", () => rmSync(temp, { recursive: true, force: true }));
 let directory;
 let serve;
 
@@ -80,7 +83,6 @@ async function close() {
   clearTimeout(timer);
   await running?.catch(() => {});
   await server?.close();
-  await rm(temp, { recursive: true, force: true });
 }
 
 try {
@@ -102,8 +104,9 @@ try {
   watchers.push(watch(path.join(root, "portal/index.html"), refresh));
   await server.listen();
   console.log(`Vite · Design Workspace http://${host}:${server.httpServer.address().port}/`);
-  process.once("SIGINT", close);
-  process.once("SIGTERM", close);
+  // npm may forward a signal already delivered to the foreground group.
+  process.on("SIGINT", close);
+  process.on("SIGTERM", close);
 } catch (error) {
   await close();
   throw error;

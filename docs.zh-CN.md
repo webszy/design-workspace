@@ -686,7 +686,7 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 | --- | --- | --- | --- | --- | --- |
 | `npm run typecheck` | Vue 单文件组件与 TypeScript | `.` | — | vue-tsc 诊断 | 不生成文件 |
 | `npm test` | 仓库测试 | `.` | — | Node 测试摘要 | 临时样例 |
-| `npm run test:dev` | Vite、项目刷新和 Markdown | `.` | — | 浏览器断言 | 临时项目与回环服务 |
+| `npm run test:dev` | Vite 热更新、项目刷新、Markdown、错误恢复与退出清理 | `.` | — | 浏览器断言 | 临时项目与回环服务 |
 | `npm run test:components` | 组件交互 | `.` | — | 浏览器断言 | 临时项目和服务 |
 | `npm run test:canvas` | 依次运行四组测试 | `.` | — | 综合退出状态 | 包含下方四项副作用 |
 | `npm run test:canvas:unit` | 渲染与缓存 | `.` | — | Node 测试摘要 | 不生成报告文件 |
@@ -802,7 +802,9 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 
 ## 15. 测试与性能记录
 
-**预览验证（2026-12-15）。** 在隔离副本中，`npm test`、`npm run test:canvas` 和 `npm run test:canvas:virtualization` 通过。`npm run test:components` 的对话框事件顺序断言首次失败，单独重跑通过。若再次遇到，请保留两次结果。本次未验证线上部署。
+**本地验证（2026-12-17）**　在隔离副本中使用 Node.js 24 和 Chrome 159，类型检查、构建、仓库测试、浏览器测试及画布验收均通过。模板与 Daylist 的 v1 对话框在按 Escape 关闭后立即重开时，会先发出上一次的 `odp-close`，再发出新的 `odp-open`。已有项目保留各自的组件副本。开发服务正常退出或收到 SIGINT、SIGTERM 时会清理自己的临时预览目录。
+
+[工作台 CI](.github/workflows/ci.yml) 由拉取请求和向 `main` 的推送触发。在 Linux 上使用 Node.js 24 和 npm 检查类型、执行仓库测试、构建站点，并用运行器上的 Chrome 执行组件和开发服务测试。原生画布验收需在支持该能力的浏览器中单独运行。CI 不部署站点。
 
 ### Stage 05 · 2026-12-12
 

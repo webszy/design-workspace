@@ -30,6 +30,8 @@ Local First · Ownership · Git First · Open Web Standards · Agent Agnostic ·
 
 The portal now uses Vue, a full-height sidebar and an Apple × Linear interface. The viewer supports versioned HTML and Markdown requirements. Project files keep their own styles and component registries. Vite provides portal HMR. Saving a project updates the local preview. Static hosting needs no Cloudflare Worker or production Node process. The workspace includes no authentication.
 
+The v1 dialog in the template and Daylist now delivers the close event when reopened immediately after Escape. Existing projects keep their own component copies. The development server cleans up its temporary preview on shutdown.
+
 - **Explore Daylist.** Follow a product brief to eight mobile screens. Compare related screens, try the interactive checklist and inspect the components behind it.
 - **Design locally.** Create projects from a template. Edit HTML, CSS and JavaScript, reuse native Web Components and track changes with Git. You can also copy a screen-specific prompt for an agent of your choice.
 - **Preview multiple screens.** Native HTML-in-Canvas rendering is **experimental**. The viewer uses individual frames when the browser lacks the API. Open a page or prototype to test interactions.
@@ -63,7 +65,7 @@ We plan to simplify setup and iteration, improve workspace performance, expand n
 ### Known Limitations
 
 - Editing requires working with source files. There is no built-in visual editor yet. Daylist’s checklist resets on reload.
-- Canvas behavior depends on browser support. The dialog regression test missed a close event when closing with Escape and reopening immediately.
+- Canvas behavior depends on browser support.
 - A build can include **every project’s screens, assets and requirements**. Inspect the output before sharing. Anyone who can reach the site can view the entire build. Use your hosting environment to restrict access.
 - Local HTTP tests cover the root and a subpath. Production hosts, including Cloudflare Pages, GitHub Pages and Vercel, remain unverified. Response headers and direct attachment links depend on the host.
 
@@ -92,6 +94,8 @@ Design Workspace 是一个属于你自己的开源、本地优先 UI 设计工�
 **Vue 3 + Vite + TypeScript + Native Web Components + Independent HTML Canvas Engine**
 
 Vue 门户采用左侧通栏导航和 Apple × Linear 工作台风格，支持阅读版本化 HTML 和 Markdown 需求。用户项目保留自己的样式和组件注册表。门户使用 Vite 热更新，设计项目保存后自动刷新。纯静态托管无需 Cloudflare Worker 或生产 Node 进程，工作台不提供内置认证。
+
+模板与 Daylist 的 v1 对话框已修复按 Escape 关闭后立即重开时漏发关闭事件的问题。已有项目的组件副本保持原样。开发服务退出时会清理自己的临时预览目录。
 
 - **体验 Daylist。** 从产品需求跳转到 8 张移动端画板，对比相关页面，试用交互清单，查看背后的组件实现。
 - **在本地设计。** 从模板创建项目，编辑 HTML、CSS 和 JavaScript，复用原生 Web Components，并用 Git 记录变化。也可以复制当前页面的提示词，交给自己选择的 Agent。
@@ -126,7 +130,7 @@ npm run create-project -- my-app
 ### 已知限制
 
 - 目前需要编辑源文件，尚无内置可视化编辑器。Daylist 交互清单会在刷新后重置。
-- 画布体验取决于浏览器支持情况。在对话框回归测试中，按 Escape 关闭后立即重新打开时出现了关闭事件漏记。
+- 画布体验取决于浏览器支持情况。
 - 构建产物可能包含**所有项目的画板、资源和需求文档**。分享前请检查完整产物。能访问站点的人可以查看整个构建产物。如需限制访问，请在托管环境中配置。
 - 本地 HTTP 验证覆盖根路径和子路径。生产部署、Cloudflare Pages、GitHub Pages 和 Vercel 尚未验证。响应头与附件直链的行为取决于托管环境。
 

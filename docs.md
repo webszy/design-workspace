@@ -686,7 +686,7 @@ For the exact entry points and chained commands, see [package.json](package.json
 | --- | --- | --- | --- | --- | --- |
 | `npm run typecheck` | Vue SFC and TypeScript | `.` | — | vue-tsc diagnostics | No output files |
 | `npm test` | Repository tests | `.` | — | Node test summary | Temporary fixtures |
-| `npm run test:dev` | Vite, project reloads and Markdown | `.` | — | Browser assertions | Temporary project and loopback server |
+| `npm run test:dev` | Vite HMR, project reloads, Markdown, error recovery and cleanup | `.` | — | Browser assertions | Temporary project and loopback server |
 | `npm run test:components` | Component interactions | `.` | — | Browser assertions | Temporary apps and server |
 | `npm run test:canvas` | Run four suites | `.` | — | Combined exit status | All four effects below |
 | `npm run test:canvas:unit` | Renderer and cache | `.` | — | Node test summary | No report file |
@@ -802,7 +802,9 @@ The portal and viewer include robots and referrer metadata. `dist/robots.txt` di
 
 ## 15. Testing and Benchmarks
 
-**Preview check (2026-12-15).** In a disposable copy, `npm test`, `npm run test:canvas` and `npm run test:canvas:virtualization` passed. The dialog event sequence in `npm run test:components` failed on the first run and passed on a separate rerun. Record both results if this recurs. No live deployment was tested.
+**Local verification on 2026-12-17.** Type checking, the build, repository tests, browser tests and Canvas acceptance passed in a disposable checkout with Node.js 24 and Chrome 159. The v1 dialog in the template and Daylist now emits the previous `odp-close` before the next `odp-open` when reopened immediately after Escape. Existing projects keep their own component copies. The development server removes its temporary preview on normal shutdown, SIGINT and SIGTERM.
+
+[Workspace CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It uses Node.js 24 and npm on Linux, checks types, runs repository tests, builds the site and uses the runner’s Chrome for component and development tests. Run native Canvas acceptance separately on a compatible browser. CI does not deploy the site.
 
 ### Stage 05 · 2026-12-12
 

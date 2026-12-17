@@ -71,6 +71,9 @@ export class Dialog extends HTMLElement {
   }
 
   open() {
+    // Escape clears native open before the queued close event. Finish that
+    // cycle before replacing its opener and returnValue. A listener may reopen.
+    this.#finish();
     if (!this.isConnected || this.isOpen) return;
     this.#update();
     this.#opener = document.activeElement;

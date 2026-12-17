@@ -58,10 +58,12 @@ export async function withStaticPreview(root, visit) {
   return withServer(root, 'dev', visit);
 }
 
-export async function withServer(root, script, visit) {
+export async function withServer(root, script, visit, { tempDir, onStderr } = {}) {
   const server = spawn(process.execPath, [`scripts/${script}.mjs`, '--port', '0'], {
-    cwd: root, stdio: ['ignore', 'pipe', 'inherit'],
+    cwd: root, stdio: ['ignore', 'pipe', onStderr ? 'pipe' : 'inherit'],
+    env: tempDir ? { ...process.env, TMPDIR: tempDir, TMP: tempDir, TEMP: tempDir } : process.env,
   });
+  if (onStderr) createInterface({ input: server.stderr }).on('line', onStderr);
   const closed = once(server, 'close');
   try {
     for await (const line of createInterface({input: server.stdout})) {
