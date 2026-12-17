@@ -802,9 +802,9 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 
 ### 可选的 GitHub Pages 演示
 
-[Daylist 演示](https://webszy.github.io/design-workspace/)位于 `/design-workspace/` 子路径，无需登录。在 Chrome 159 中已验证画布、页面直链、需求文档、组件和交互清单。从提交 `01a1c4d` 部署的 60 个文件均与该提交的审核清单一致。
+[Daylist 演示](https://webszy.github.io/design-workspace/)位于 `/design-workspace/` 子路径，无需登录。在 Chrome 159 中已验证画布、页面直链、需求文档、组件、交互清单和网站图标。[从提交 `8e53d89` 部署](https://github.com/webszy/design-workspace/actions/runs/50071992656)的 63 个文件均与该提交的审核清单一致。
 
-[Pages 手动工作流](.github/workflows/pages.yml)仅用于 `webszy/design-workspace` 仓库的 Daylist 公开演示。本地开发和其他静态托管环境均不依赖它。拉取请求和推送不会触发部署。
+[Pages 工作流](.github/workflows/pages.yml)仅用于 `webszy/design-workspace` 仓库的 Daylist 公开演示。拉取请求和分支推送不会触发部署。手动运行只部署网站。
 
 1. 核对公开仓库及其历史。使用经审核的 `main` 提交的干净副本，确保项目目录下只有 `projects/demo/`。在 Node.js 24 下依次运行 `npm ci`、`npm run typecheck` 和 `npm run build`。检查 `dist/` 下的全部文件，包括 PRD、未列入导航的文件和打包资源。不得公开私人资料或凭证。
 2. 对照[经审核的文件清单](.github/pages.sha256)检查全部产物。在提供 `sha256sum` 的 macOS 或 Linux 环境中，从仓库根目录执行下方命令。发现差异时会阻止发布。先核查新增路径和内容变化，再通过代码评审更新清单。禁止在 CI 中自动刷新清单。
@@ -816,6 +816,14 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 3. 保持 Vite 的相对基路径 `./`。用普通静态服务器将产物副本挂载到 `/design-workspace/`，验证首页、`demo/`、HTML 分享直链及刷新。独立文档的素材和站点图标使用相对路径。
 4. 获得部署授权后，在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。确认 `main` 上对应提交的 **Workspace CI** 推送检查成功。在 **Actions → Daylist on GitHub Pages → Run workflow** 选择 `main`，填写完整的 40 位提交 SHA。发现额外项目、文件系统链接或未审核的产物时，构建会停止。仅将 `dist/` 交给 `github-pages` 环境。
 5. 以部署任务实际返回的地址为准。在全新浏览器环境检查 HTTPS、导航、Daylist、PRD、组件、原型、画布或回退视图以及复制出的链接。分享前核对网络请求是否保留项目路径前缀，并排查控制台报错和失败请求。
+
+#### 通过标签部署并发布预览版
+
+仓库所有者 `webszy` 推送新建的 `release-*` 标签后，[发布工作流](.github/workflows/release.yml)会公开发布 **Pre-release**。请先完成上述仓库、历史和构建产物审核。在审查通过的 `main` 最新提交上创建一个标签，例如 `release-0.1.0-preview.1`。后缀以英文字母或数字开头，后续还可使用 `.`、`_`、`+` 和 `-`。只推送该标签。移动或删除标签不会触发发布。
+
+工作流等待该提交的主分支 CI 通过，再把标签对应的完整提交 SHA 交给 `main` 上的现有 Pages 工作流。`github-pages` 环境仍然只允许 `main` 部署。工作流会检查本次触发的部署任务是否成功，并在创建 Release 前再次确认标签和 `main` 都指向该提交。
+
+Release 沿用已有标签。[RELEASE_NOTES.md](RELEASE_NOTES.md) 的标题版本与标签匹配时，使用文件中的标题和双语说明。其他标签使用 GitHub 自动生成的说明。工作流保留已有的 Release 和草稿，预览版不会标为 Latest。如果部署成功后发布失败，网站仍保留新版本。重试前请核对两次工作流的运行记录。
 
 ## 15. 测试与性能记录
 

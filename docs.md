@@ -802,9 +802,9 @@ The portal and viewer include robots and referrer metadata. `dist/robots.txt` di
 
 ### Optional GitHub Pages demo
 
-The [Daylist demo](https://webszy.github.io/design-workspace/) runs under `/design-workspace/` without sign-in. In Chrome 159, we verified the canvas, direct screen links, requirements, components and interactive checklist. All 60 files deployed from `01a1c4d` matched the checksums for that commit.
+The [Daylist demo](https://webszy.github.io/design-workspace/) runs under `/design-workspace/` without sign-in. In Chrome 159, we verified the canvas, direct screen links, requirements, components, interactive checklist and site icons. All 63 files [deployed from `8e53d89`](https://github.com/webszy/design-workspace/actions/runs/50071992656) matched the checksums for that commit.
 
-The [manual Pages workflow](.github/workflows/pages.yml) is scoped to the public Daylist demo in `webszy/design-workspace`. Local development and other static hosts do not use it. Pull requests and pushes do not deploy.
+The [Pages workflow](.github/workflows/pages.yml) is scoped to the public Daylist demo in `webszy/design-workspace`. Pull requests and branch pushes do not deploy. A manual run deploys only the site.
 
 1. Review the public repository, including its history. Use a clean checkout of the approved `main` commit with only `projects/demo/`. Run `npm ci`, `npm run typecheck` and `npm run build` with Node.js 24. Inspect every file under `dist/`, including PRDs, unlisted files and bundled assets. Never publish private work or credentials.
 2. Compare the full output with the [reviewed file list](.github/pages.sha256). On macOS or Linux with `sha256sum`, run the command below at the repository root. A difference blocks publication. Review new paths and changed bytes before updating the list in a reviewed commit. Never regenerate it automatically in CI.
@@ -816,6 +816,14 @@ The [manual Pages workflow](.github/workflows/pages.yml) is scoped to the public
 3. Keep Vite's relative base `./`. Serve a copy under `/design-workspace/` on an ordinary static server. Check the homepage, `demo/`, shared HTML links and reloads. Use relative URLs for assets and favicons in standalone documents.
 4. After approval, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Wait for **Workspace CI** to pass on the exact push to `main`. Under **Actions → Daylist on GitHub Pages → Run workflow**, select `main` and enter the full 40-character SHA. The build rejects extra projects, links and unreviewed output. Only `dist/` goes to the `github-pages` environment.
 5. Use the deployment job's returned URL. In a fresh browser, check HTTPS, navigation, Daylist, PRDs, components, prototypes, canvas or fallback, and copied URLs. Confirm that requests stay under the project prefix and inspect console errors and failed requests before sharing the link.
+
+#### Deploy and publish a preview from a tag
+
+The [release workflow](.github/workflows/release.yml) publishes a **pre-release** when the repository owner (`webszy`) pushes a new `release-*` tag. Complete the repository, history and output review above first. Create one tag on the reviewed tip of `main`, for example `release-0.1.0-preview.1`. Start the suffix with an ASCII letter or digit. Subsequent characters may also include `.`, `_`, `+` and `-`. Push only that tag. Moving or deleting a tag does not trigger publication.
+
+The workflow waits for the main push CI, then dispatches the existing Pages workflow on `main` with the tag’s full commit SHA. The `github-pages` environment stays restricted to `main`. Release creation requires a successful deployment in that specific run and a final check that both refs still point to the same commit.
+
+The release uses the existing tag. A matching version heading in [RELEASE_NOTES.md](RELEASE_NOTES.md) supplies the title and bilingual notes. Other labels use GitHub-generated notes. The workflow leaves existing releases and drafts unchanged and never marks a preview as Latest. If publication fails after deployment, the site stays live. Check both runs before retrying.
 
 ## 15. Testing and Benchmarks
 

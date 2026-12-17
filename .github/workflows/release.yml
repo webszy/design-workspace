@@ -1,0 +1,110 @@
+name: Deploy and release Design Workspace
+
+on:
+  push:
+    tags: ['release-*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pages:
+    if: >-
+      github.repository == 'webszy/design-workspace' &&
+      github.actor == github.repository_owner &&
+      github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the tag and wait for the corresponding main push CI
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^release-[a-zA-Z0-9][a-zA-Z0-9._+-]*$ ]] || {
+            echo "::error::Expected release- followed by a version or label"
+            exit 1
+          }
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || {
+            echo "::error::Tag the current reviewed main commit"
+            exit 1
+          }
+          for attempt in {1..90}; do
+            result="$(gh api "$repo/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion // "pending"')"
+            case "$result" in
+              success) exit 0 ;;
+              pending) sleep 10 ;;
+              *) echo "::error::Workspace CI concluded with $result"; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for Workspace CI"
+          exit 1
+
+      # The github-pages environment accepts only main. Keep the existing checks
+      # in pages.yml and follow the dispatch ID, even if another run starts.
+      - name: Dispatch Pages on main and wait for its deployment
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          run_id="$(gh api --method POST "$repo/actions/workflows/pages.yml/dispatches" \
+            -H 'X-GitHub-Api-Version: 2026-03-10' -f ref=main -f "inputs[commit_sha]=$GITHUB_SHA" \
+            --jq .workflow_run_id)"
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          echo "Pages run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
+          run="$repo/actions/runs/$run_id"
+          while true; do
+            data="$(gh api "$run")"
+            jq -e --arg sha "$GITHUB_SHA" '.head_branch == "main" and .head_sha == $sha and .event == "workflow_dispatch"' <<<"$data"
+            if [[ "$(jq -r .status <<<"$data")" == completed ]]; then
+              jq -e '.conclusion == "success"' <<<"$data"
+              break
+            fi
+            sleep 10
+          done
+          gh api "$run/jobs" | jq -e --arg sha "$GITHUB_SHA" \
+            'any(.jobs[]; .name == "deploy" and .head_sha == $sha and .conclusion == "success")'
+
+  release:
+    needs: pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create a pre-release for the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          tag="$GITHUB_REF_NAME"
+          existing="$(gh api --paginate "$repo/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -Fxq -- "$tag" <<<"$existing"; then
+            echo "A release or draft already exists for $tag. Leaving it unchanged."
+            exit 0
+          fi
+
+          version="${tag#release-}"
+          notes="$RUNNER_TEMP/RELEASE_NOTES.md"
+          gh api "$repo/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$notes"
+          title="Design Workspace $version"
+          args=(--generate-notes)
+          if [[ "$(head -n 1 "$notes")" == "# Design Workspace v${version#v} — "* ]]; then
+            title="$(head -n 1 "$notes")"
+            title="${title#\# }"
+            args=(--notes-file "$notes")
+          fi
+
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/commits/tags/$tag" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$title" "${args[@]}" --prerelease --latest=false
