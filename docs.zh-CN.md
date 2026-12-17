@@ -255,7 +255,7 @@ Vue 3 门户使用 TypeScript、组合式 API、单文件组件与原生 CSS。A
 | `portal/src/layouts/`、`views/`、`components/` | 工作台布局、内容页、导航和控件。`CanvasViewer.vue` 负责挂载点、监听和销毁。引擎负责渲染、坐标、虚拟化和缓存。 |
 | `portal/src/types.ts`、`services/`、`i18n.ts`、`styles/` | 目录和路由类型、导航、剪贴板、按需加载引擎、国际化及样式变量。 |
 | `portal/screen-prompt.js`、`portal/screen-label.js`、`portal/component-frame.js` | 设计稿提示词、标签和组件尺寸测量。 |
-| `portal/favicon.ico`、`portal/assets/` | 图标、标志和 web manifest。 |
+| `portal/favicon.ico`、`portal/assets/` | [Design Workspace 图标原稿](portal/assets/design-workspace-icon.svg)、由它生成的 ICO 和 PNG 图标、横向标志及 Web 应用清单。 |
 | `scripts/*.mjs` | 本地项目、清单、PRD、预览、构建脚本。 |
 | `scripts/integrations/opendesign/` | `cli.mjs`、`bind.mjs`、`binding.mjs`、`sync.mjs`。 |
 | `scripts/tests/` | [命令](#10-命令) 中列出的 Node 测试。 |
@@ -802,7 +802,7 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 
 ### 可选的 GitHub Pages 演示
 
-[Daylist 演示](https://webszy.github.io/design-workspace/)位于 `/design-workspace/` 子路径，无需登录。在 Chrome 159 中已验证画布、页面直链、需求文档、组件和交互清单。线上 60 个文件的校验值均与审核清单一致。
+[Daylist 演示](https://webszy.github.io/design-workspace/)位于 `/design-workspace/` 子路径，无需登录。在 Chrome 159 中已验证画布、页面直链、需求文档、组件和交互清单。从提交 `01a1c4d` 部署的 60 个文件均与该提交的审核清单一致。
 
 [Pages 手动工作流](.github/workflows/pages.yml)仅用于 `webszy/design-workspace` 仓库的 Daylist 公开演示。本地开发和其他静态托管环境均不依赖它。拉取请求和推送不会触发部署。
 

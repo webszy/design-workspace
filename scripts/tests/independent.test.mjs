@@ -126,6 +126,30 @@ test("a workspace without adapters can create, edit, build and deliver both loca
   assert.equal(catalog.prototype, "prototypes/index.html");
   assert.deepEqual(catalog.prdVersions.map(ver => ver.id), ["v1.1", "v1.0"]);
 
+  await t.test("workspace icons resolve from the homepage, project viewer and web manifest", async () => {
+    const home = await text(path.join(dist, "index.html"));
+    for (const [html, prefix] of [[home, "./"], [viewer, "../"]]) {
+      assert.ok(html.includes(`rel="icon" href="${prefix}favicon.ico"`));
+      assert.ok(html.includes(`rel="icon" href="${prefix}assets/design-workspace-icon.svg"`));
+      assert.ok(html.includes(`rel="apple-touch-icon" href="${prefix}assets/apple-touch-icon.png"`));
+      assert.ok(html.includes(`rel="manifest" href="${prefix}assets/portal.webmanifest"`));
+    }
+    const assets = path.join(dist, "assets");
+    const { icons } = await readJson(path.join(assets, "portal.webmanifest"));
+    assert.ok(icons.some(icon => icon.src === "design-workspace-icon.svg" && icon.sizes === "any"));
+    assert.match(await text(path.join(assets, "design-workspace-icon.svg")), /<svg\b/);
+    for (const size of [192, 512]) {
+      assert.ok(icons.some(icon => icon.src === `app-icon-${size}.png` && icon.sizes === `${size}x${size}`));
+    }
+    for (const [file, size] of [["apple-touch-icon.png", 180], ["app-icon-192.png", 192], ["app-icon-512.png", 512]]) {
+      const png = await readFile(path.join(assets, file));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size], file);
+    }
+    const ico = await readFile(path.join(dist, "favicon.ico"));
+    const widths = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16]);
+    assert.deepEqual(widths.sort((a, b) => a - b), [16, 32, 48]);
+  });
+
   await t.test("each scaffold owns its components and built previews include runtime files without project metadata", async () => {
     assert.equal(await text(tokens), editedTokens);
     assert.equal(await text(path.join(dist, "native", components, "tokens.css")), editedTokens);

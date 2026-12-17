@@ -255,7 +255,7 @@ An app is a direct child of `projects/` that contains `preview/index.html`. Hidd
 | `portal/src/layouts/`, `views/`, `components/` | Workspace layout, content views, navigation and controls. `CanvasViewer.vue` owns the mount point, subscriptions and teardown. The engine owns rendering, coordinates, virtualization and caches. |
 | `portal/src/types.ts`, `services/`, `i18n.ts`, `styles/` | Typed catalog and route data, navigation, clipboard, lazy engine loading, localized controls and CSS tokens. |
 | `portal/screen-prompt.js`, `portal/screen-label.js`, `portal/component-frame.js` | Screen prompt, labels, and component measurement. |
-| `portal/favicon.ico`, `portal/assets/` | Icon, logo, and web manifest. |
+| `portal/favicon.ico`, `portal/assets/` | [Design Workspace icon](portal/assets/design-workspace-icon.svg), its ICO and PNG variants, the horizontal logo and the web manifest. |
 | `scripts/*.mjs` | Local project, catalog, PRD, preview and build scripts. |
 | `scripts/integrations/opendesign/` | `cli.mjs`, `bind.mjs`, `binding.mjs` and `sync.mjs`. |
 | `scripts/tests/` | Node tests named in [Commands](#10-commands). |
@@ -802,7 +802,7 @@ The portal and viewer include robots and referrer metadata. `dist/robots.txt` di
 
 ### Optional GitHub Pages demo
 
-The [Daylist demo](https://webszy.github.io/design-workspace/) runs under `/design-workspace/` without sign-in. In Chrome 159, we verified the canvas, direct screen links, requirements, components and interactive checklist. All 60 deployed files matched the reviewed checksums.
+The [Daylist demo](https://webszy.github.io/design-workspace/) runs under `/design-workspace/` without sign-in. In Chrome 159, we verified the canvas, direct screen links, requirements, components and interactive checklist. All 60 files deployed from `01a1c4d` matched the checksums for that commit.
 
 The [manual Pages workflow](.github/workflows/pages.yml) is scoped to the public Daylist demo in `webszy/design-workspace`. Local development and other static hosts do not use it. Pull requests and pushes do not deploy.
 

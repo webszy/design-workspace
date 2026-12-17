@@ -1,4 +1,4 @@
-# <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> Design Workspace
+# <img src="portal/assets/design-workspace-icon.svg" width="36" height="36" alt=""> Design Workspace
 
 [English](README.md) · **简体中文** · **[在线演示](https://webszy.github.io/design-workspace/)** · [技术文档](docs.zh-CN.md) · [MIT 许可证](LICENSE)
 

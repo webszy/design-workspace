@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1254 1254" role="img" aria-labelledby="title desc">
+  <title id="title">Design Workspace</title>
+  <desc id="desc">A flat browser workspace icon with overlapping blue artboards, a white cursor and a four-point AI sparkle. Transparent outer background.</desc>
+  <!-- Browser window frame -->
+  <rect x="70" y="111" width="1108" height="1027" rx="200" fill="#141a25"/>
+  <!-- Window controls -->
+  <g fill="#ffffff">
+    <circle cx="274" cy="242" r="44.5"/>
+    <circle cx="413" cy="242" r="44.5"/>
+    <circle cx="552" cy="242" r="44.5"/>
+  </g>
+  <!-- Content panel; deliberately transparent outside the outer frame -->
+  <path d="M207 347H1041C1085 347 1121 383 1121 427V935C1121 1015 1056 1080 976 1080H272C192 1080 127 1015 127 935V427C127 383 163 347 207 347Z" fill="#ffffff"/>
+  <!-- Sidebar -->
+  <g fill="#c4c8d0">
+    <rect x="222" y="446" width="122" height="123" rx="35"/>
+    <rect x="222" y="639" width="122" height="123" rx="35"/>
+    <rect x="222" y="833" width="122" height="123" rx="35"/>
+  </g>
+  <!-- Overlapping artboards -->
+  <rect x="452" y="446" width="452" height="430" rx="76" fill="#bfd8fb"/>
+  <rect x="599" y="589" width="451" height="426" rx="74" fill="#0762f1"/>
+  <!-- Cursor -->
+  <path d="M797 744 935 829C944 835 943 843 933 847L877 866 841 916C835 925 824 923 821 912L782 756C779 745 788 739 797 744Z" fill="#ffffff"/>
+  <!-- Four-point AI sparkle -->
+  <path d="M935 662C941 691 957 706 985 713C957 720 941 735 935 763C928 735 913 720 885 713C913 706 928 691 935 662Z" fill="#ffffff"/>
+</svg>

@@ -146,7 +146,8 @@ function renderShell(template, project) {
   const prefix = project ? "../" : "./";
   const links = [
     '<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">',
-    '<link rel="apple-touch-icon" href="./assets/app-icon-512.png">',
+    '<link rel="icon" href="./assets/design-workspace-icon.svg" type="image/svg+xml" sizes="any">',
+    '<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" sizes="180x180">',
     '<link rel="manifest" href="./assets/portal.webmanifest">',
   ];
   if (project) links.push('<link rel="stylesheet" href="./html-canvas/styles.css">');

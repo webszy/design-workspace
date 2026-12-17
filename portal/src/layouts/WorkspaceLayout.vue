@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
                @keydown.esc.capture="escape" @click.self="drawer && toggle()">
       <div class="sidebar-body">
         <div class="portal-brand">
-          <a class="brand portal-logo" :href="home"><img :src="home+'assets/app-icon-512.png'" alt="" width="24" height="24">Design Workspace</a>
+          <a class="brand portal-logo" :href="home"><img :src="home+'assets/design-workspace-icon.svg'" alt="" width="24" height="24">Design Workspace</a>
           <IconButton v-if="drawer" name="close" :label="t('close')" @click="toggle" />
         </div>
         <label class="portal-search">
