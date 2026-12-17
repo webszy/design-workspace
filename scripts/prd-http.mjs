@@ -1,5 +1,3 @@
-// Pure path and header helpers. Safe to import from the Worker bundle.
-
 export const prdDownloadExtensions = new Set([
   "md", "markdown", "txt", "text", "pdf", "rtf", "epub",
   "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "tsv",

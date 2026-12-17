@@ -1,8 +1,8 @@
 {
   "name": "Design Workspace",
   "short_name": "Design Workspace",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "../",
+  "scope": "../",
   "display": "standalone",
   "icons": [
     { "src": "app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

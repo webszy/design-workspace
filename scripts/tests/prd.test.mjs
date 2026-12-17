@@ -6,23 +6,22 @@ import test from "node:test";
 import { buildPrdEntries, buildPrdVersions, pickPrdEntry } from "../catalog.mjs";
 import { prdContentDisposition } from "../prd-http.mjs";
 import { copyPrdFiles, isPrdSource, listPrdFiles, readPrdVersionMetas } from "../prd.mjs";
-import { handleRequest } from "../../worker/index.js";
 
 test("prd source paths stay outside sync and direct links do not preview", () => {
   assert.equal(isPrdSource("prd"), true);
   assert.equal(isPrdSource("prd/specs/overview.md"), true);
   assert.equal(isPrdSource("preview/screens/home.html"), false);
   assert.equal(isPrdSource("preview/prd/note.md"), false);
-  assert.equal(prdContentDisposition("/sample-project/screens/home.html"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd/../screens/home.html"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd/index.html"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd/styles.css"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd/images/hero.png"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd/v1.0/index.html"), "");
-  assert.equal(prdContentDisposition("/sample-project/prd/v1.0/styles.css"), "");
-  assert.match(prdContentDisposition("/sample-project/prd/v1.2/attachments/notes.md"), /^attachment;/);
-  const header = prdContentDisposition("/sample-project/prd/specs/" + encodeURIComponent("产品需求.md"));
+  assert.equal(prdContentDisposition("/sample-studio/screens/home.html"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd/../screens/home.html"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd/index.html"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd/styles.css"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd/images/hero.png"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd/v1.0/index.html"), "");
+  assert.equal(prdContentDisposition("/sample-studio/prd/v1.0/styles.css"), "");
+  assert.match(prdContentDisposition("/sample-studio/prd/v1.2/attachments/notes.md"), /^attachment;/);
+  const header = prdContentDisposition("/sample-studio/prd/specs/" + encodeURIComponent("产品需求.md"));
   assert.match(header, /^attachment;/);
   assert.match(header, /filename\*=UTF-8''/);
   assert.match(header, /%E4%BA%A7%E5%93%81%E9%9C%80%E6%B1%82\.md/);
@@ -130,36 +129,4 @@ test("prd versions stay separate and do not invent missing metadata", async () =
     await rm(app, { recursive: true, force: true });
     await rm(destination, { recursive: true, force: true });
   }
-});
-
-test("the public Worker serves PRD documents as downloads and leaves inline assets intact", async () => {
-  const calls = [];
-  const env = {
-    ASSETS: {
-      async fetch(request) {
-        calls.push(new URL(request.url).pathname);
-        return new Response("prd-bytes", { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
-      },
-    },
-  };
-  const url = "https://design.example/sample-project/prd/specs/overview.md";
-  const allowed = await handleRequest(new Request(url), env);
-  assert.equal(allowed.status, 200);
-  assert.equal(await allowed.text(), "prd-bytes");
-  assert.match(allowed.headers.get("content-disposition"), /attachment; filename="overview.md"/);
-  const html = await handleRequest(new Request("https://design.example/sample-project/prd/index.html"), env);
-  const css = await handleRequest(new Request("https://design.example/sample-project/prd/styles.css"), env);
-  assert.equal(html.status, 200);
-  assert.equal(await html.text(), "prd-bytes");
-  assert.equal(html.headers.get("content-disposition"), null);
-  assert.equal(css.status, 200);
-  assert.equal(css.headers.get("content-disposition"), null);
-  assert.deepEqual(calls, [
-    "/sample-project/prd/specs/overview.md",
-    "/sample-project/prd/index.html",
-    "/sample-project/prd/styles.css",
-  ]);
-
-  const screen = await handleRequest(new Request("https://design.example/sample-project/screens/home.html"), env);
-  assert.equal(screen.headers.get("content-disposition"), null);
 });

@@ -39,18 +39,17 @@ else {
 }
 `;
 
-test("registration, complete binary reads, atomic multi-App sync and publish failure gates", async t => {
+test("registration, complete binary reads, atomic multi-App sync and static build failure handling", async t => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "opendesignportal-regression-"));
   t.after(() => rm(tmp, { recursive: true, force: true }));
   const repo = path.join(tmp, "repo"), cli = path.join(tmp, "od.mjs"), config = path.join(tmp, "daemon.json");
   const projects = path.join(repo, "projects");
   await mkdir(repo);
-  for (const dir of ["scripts", "portal", "_template", "components"]) await cp(path.join(source, dir), path.join(repo, dir), { recursive: true });
-  await mkdir(path.join(repo, "node_modules/.bin"), { recursive: true });
-  await symlink(path.join(source, "node_modules/parse5"), path.join(repo, "node_modules/parse5"));
-  const deployed = path.join(tmp, "deploy-called");
-  await writeFile(path.join(repo, "node_modules/.bin/wrangler"),
-    '#!/usr/bin/env node\nrequire("fs").appendFileSync(process.env.DEPLOY_LOG, "deploy\\n");', { mode: 0o755 });
+  for (const dir of ["scripts", "portal", "_template", "components", "package.json", "vite.config.ts", "tsconfig.json"]) await cp(path.join(source, dir), path.join(repo, dir), { recursive: true, filter: file => path.basename(file) !== "node_modules" });
+  await mkdir(path.join(repo, "node_modules"), { recursive: true });
+  for (const pkg of ["parse5", "vue", "vite", "@vitejs", "marked"]) {
+    await symlink(path.join(source, "node_modules", pkg), path.join(repo, "node_modules", pkg), "junction");
+  }
   await writeFile(cli, fixtureCli);
   await writeFile(config, JSON.stringify({ projects: [], files: {} }));
   async function put(rel, value) {
@@ -61,7 +60,7 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
   function run(script, args = [], success = true, env = {}) {
     const r = spawnSync(process.execPath, [path.join(repo, "scripts", script + ".mjs"), ...args], {
       cwd: repo, encoding: "utf8",
-      env: { ...process.env, OPEN_DESIGN_CLI: cli, OD_DAEMON_URL: "http://127.0.0.1:1", FIXTURE: config, DEPLOY_LOG: deployed, APPSAIL_ACCESS_CONFIRMED: "1", ...env },
+      env: { ...process.env, OPEN_DESIGN_CLI: cli, OD_DAEMON_URL: "http://127.0.0.1:1", FIXTURE: config, ...env },
     });
     assert.equal(r.status === 0, success, r.stdout + r.stderr);
     return r.stdout + r.stderr;
@@ -91,8 +90,6 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
   run("create-project", ["local-only"]);
   assert.match(adapter("sync", [], true, { OPEN_DESIGN_CLI: "/absent-od" }), /没有可同步/);
   assert.match(adapter("sync", ["local-only"], false, { OPEN_DESIGN_CLI: "/absent-od" }), /node scripts\/integrations\/opendesign\/bind\.mjs local-only/);
-  assert.match(adapter("publish", ["--all"], false), /已取消发布/);
-  await assert.rejects(readFile(deployed), { code: "ENOENT" });
   await assert.rejects(readFile(config + ".calls"), { code: "ENOENT" });
   assert.match(adapter("cli"), /OpenDesign CLI 1.0.0/);
 
@@ -180,10 +177,9 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
   state.files.p0["remote/page.html"].export = doc("Next generation");
   state.badList = "p1";
   await writeFile(config, JSON.stringify(state));
-  adapter("publish", [], false);
+  adapter("sync", [], false);
   assert.deepEqual(await readFile(path.join(alpha, ".opendesignportal-sync.json")), previous);
   assert.deepEqual(await readFile(path.join(beta, "nested/second.html")), oldBeta);
-  await assert.rejects(readFile(deployed), {code:"ENOENT"});
   delete state.badList;
   state.files.p0["remote/page.html"].export = doc('<img src="missing.png">');
   await writeFile(config, JSON.stringify(state));
@@ -210,14 +206,12 @@ test("registration, complete binary reads, atomic multi-App sync and publish fai
   assert.deepEqual(await readFile(path.join(alpha, ".opendesignportal-sync.json")), previous);
   await put("alpha/screens/one.html", local);
 
-  // A build failure after successful sync must also stop before the fake Wrangler.
+  // A successful export must not mask errors in the local build.
   await put("beta/preview/index.html", doc("workbench marker missing"));
-  adapter("publish", [], false);
-  await assert.rejects(readFile(deployed), {code:"ENOENT"});
+  adapter("sync");
+  assert.match(run("build", [], false), /opendesignportal-catalog/);
   await cp(path.join(repo, "_template/preview/index.html"), path.join(projects, "beta/preview/index.html"));
-  const published = adapter("publish");
-  assert.equal(published.match(/构建完成/g)?.length, 1);
-  assert.equal(await readFile(deployed, "utf8"), "deploy\n");
+  assert.match(run("build"), /构建完成/);
   assert.equal(await readFile(path.join(projects, "alpha/screens/one.html"), "utf8"), local);
   delete state.files.p0["remote/page.html"];
   await writeFile(config, JSON.stringify(state));
@@ -233,7 +227,7 @@ test("registration failure leaves the local project intact and never scaffolds a
   const repo = path.join(tmp, "repo");
   const cli = path.join(tmp, "od.mjs");
   await mkdir(repo);
-  for (const dir of ["scripts", "_template"]) await cp(path.join(source, dir), path.join(repo, dir), { recursive: true });
+  for (const dir of ["scripts", "_template"]) await cp(path.join(source, dir), path.join(repo, dir), { recursive: true, filter: file => path.basename(file) !== "node_modules" });
   await writeFile(cli, `
     if (process.argv.includes("--help")) console.log("od project list | od project info | od project import-folder --name --json | od files list | od files read | od export --project --format html --out");
     else { console.error("token missing"); process.exit(1); }

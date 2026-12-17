@@ -19,7 +19,7 @@
 | Workflow | `scripts/publish.mjs` 先强制调用 `sync.mjs`，后者向 CLI 查询项目 | 阻塞整站发布，未绑定项目会影响混合工作区 | 默认发布只构建和部署。可选发布保留同步失败中止行为 |
 | Agent | 根规则、模板与 Demo 的说明要求绑定和修改后同步。页面还原提示词缺少文件上下文 | 约束了其他 Agent 的工作流 | 通用指令改为读写源文件、遵循 App 设计决策、验证预览。按需提供签名 URL |
 | Documentation | 双语 README、docs 从产品定位到快速开始都假设用户使用 OpenDesign | 用户易被引导先安装工具 | 改为独立工作台定位。专属配置、导出和排障集中在可选集成说明 |
-| CI/CD | 无仓库 CI 工作流。旧同步测试把创建等同于注册，浏览器套件硬编码缺失的 retired fixture。独立诊断脚本调用 CLI | 自动验收依赖旧项目。Worker 自身无工具依赖 | 分开测试 Core 与适配器，保留历史用例，新增临时项目。历史诊断移入适配器 |
+| CI/CD | 无仓库 CI 工作流。旧同步测试把创建等同于注册，浏览器套件依赖已移除的项目 | 自动验收依赖旧项目。Worker 自身无工具依赖 | 分开测试 Core 与适配器，新增临时项目 |
 
 ## 2. 架构变化
 
@@ -45,7 +45,6 @@
 | 新增 | `scripts/tests/independent.test.mjs`、`scripts/tests/portal-fixture.mjs`、`stage-04-implementation-report.md` |
 | 迁移，移除旧路径 | `scripts/open-design-cli.mjs` → `scripts/integrations/opendesign/cli.mjs` |
 | 迁移，移除旧路径 | `scripts/sync.mjs` → `scripts/integrations/opendesign/sync.mjs` |
-| 迁移，移除旧路径 | `components/html-canvas/tests/check-local-binding.mjs` → `scripts/integrations/opendesign/check-local-binding.mjs` |
 | 修改核心与配置 | `scripts/projects.mjs`、`scripts/create-project.mjs`、`scripts/build.mjs`、`scripts/dev.mjs`、`scripts/preview-files.mjs`、`scripts/publish.mjs`、`package.json`、`wrangler.jsonc` |
 | 修改界面 | `portal/index.html`、`portal/viewer.js`、`portal/screen-prompt.js` |
 | 修改验证 | `scripts/tests/screen-prompt.test.mjs`、`scripts/tests/sync.test.mjs`、`components/html-canvas/tests/run-portal.mjs`、`components/html-canvas/benchmark/summarize-regression.mjs` |
@@ -71,7 +70,7 @@
 | `npm run sync -- <slug>` | 保留旧 npm 同步别名。无参数或 `--all` 只处理存在 ID 或待恢复绑定的项目 |
 | `npm run opendesign:publish -- <slug>` | 仅在获授权后使用。先同步指定项目，再构建并部署整站。无参数或 `--all` 处理全部已绑定项目。无可同步项目、同步或构建失败时停止 |
 
-专属环境变量和 sidecar 仅由适配器读取。保留针对历史 retired fixture 数据集的单独诊断脚本，默认输出到临时目录。没有诊断结果时，性能汇总不再把绑定和导出列作默认检查。
+专属环境变量和 sidecar 仅由适配器读取。
 
 ## 6. 历史项目兼容
 
@@ -118,7 +117,7 @@ npm run create-project -- focus-timer
 ## 9. 剩余风险
 
 - Wrangler 原配置的 `OpenDesignPortal` 含大写字母，实测被锁定版本拒绝。只将 Worker 的服务标识调整为 `opendesignportal`。项目名 `openDesignPortal` 与产品名 OpenDesignPortal 保持不变。真实发布前需核对目标账号、现有 Worker、域名及密钥绑定。没有执行线上迁移。
-- 当前环境无法验证真实 TCP 访问、浏览器渲染、剪贴板和浏览器请求记录。可在允许回环监听且安装 Chrome 的环境中复跑 `npm run test:canvas`。没有 retired fixture 时，Portal 套件会自动创建临时项目，不要求额外的私有仓库。
+- 当前环境无法验证真实 TCP 访问、浏览器渲染、剪贴板和浏览器请求记录。可在允许回环监听且安装 Chrome 的环境中复跑 `npm run test:canvas`。Portal 套件会自动创建临时项目，不要求额外的私有仓库。
 - 已验证进程级隔离，未在物理卸载 OpenDesign 的独立主机上重复完整浏览器测试。第三方专属格式的再次导出仍需对应工具。
 
 ## 10. Stage 04 判定

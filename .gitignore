@@ -18,10 +18,8 @@ Thumbs.db
 .opendesignportal-binding.json
 .opendesignportal-previous/
 
-# Dependencies and local Worker state
+# Dependencies
 node_modules/
-.wrangler/
-worker/.generated/
 
 # Local browser and code-index state
 .playwright-cli/

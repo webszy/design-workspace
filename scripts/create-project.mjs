@@ -38,7 +38,7 @@ async function main(args) {
       await readProjectConfig(app, slug);
       await rename(app, dir);
     } finally { await rm(temp, { recursive: true, force: true }); }
-    console.log(`已创建 projects/${slug}/。编辑 preview/ 后运行 npm run dev:static，打开 /${slug}/。`);
+    console.log(`已创建 projects/${slug}/。编辑 preview/ 后运行 npm run dev，打开 /${slug}/。`);
   });
 }
 

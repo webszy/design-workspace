@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light;
+  --app-bg: #f7f7f8;
+  --sidebar: #f5f5f7;
+  --surface: #fff;
+  --elevated: #fff;
+  --canvas: #eff0f3;
+  --grid: #d8dbe2;
+  --text: #202126;
+  --secondary: #5e626d;
+  --muted: #6b707d;
+  --border: #dfe1e6;
+  --divider: #e7e8ec;
+  --hover: #e9eaee;
+  --active: #dfe1e8;
+  --selected: #e6e8fb;
+  --accent: #5e6ad2;
+  --accent-text: #4550b8;
+  --on-accent: #fff;
+  --focus: #5662ce;
+  --disabled: #8b8e99;
+  --success: #187850;
+  --warning: #b37515;
+  --error: #b32535;
+  --backdrop: rgb(22 23 30 / 32%);
+  --shadow: 0 4px 16px rgb(23 27 48 / 10%), 0 1px 3px rgb(23 27 48 / 6%);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --caption: 12px;
+  --control: 13px;
+  --body: 14px;
+  --heading: 15px;
+  --title: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --compact: 28px;
+  --regular: 32px;
+  --row: 34px;
+  --sidebar-width: 232px;
+  --header-height: 52px;
+  --toolbar-height: 42px;
+  --status-height: 32px;
+  --duration: 140ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --app-bg: #1b1c20;
+    --sidebar: #202126;
+    --surface: #25262b;
+    --elevated: #2c2d34;
+    --canvas: #191a1e;
+    --grid: #32343a;
+    --text: #eff0f4;
+    --secondary: #b9bdc7;
+    --muted: #a0a4b4;
+    --border: #3d3f47;
+    --divider: #34363e;
+    --hover: #303239;
+    --active: #3b3d46;
+    --selected: #343750;
+    --accent: #a3acff;
+    --accent-text: #b7beff;
+    --on-accent: #191b2c;
+    --focus: #a9b1ff;
+    --disabled: #818390;
+    --success: #61ce9d;
+    --warning: #ebb853;
+    --error: #ff939c;
+    --backdrop: rgb(7 8 11 / 52%);
+    --shadow: 0 4px 16px rgb(0 0 0 / 24%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0s; }
+}

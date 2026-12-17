@@ -1,0 +1,97 @@
+.prototype-frame, .prd-frame { width: 100%; height: 100%; background: white; }
+.prd-view { height: 100%; display: flex; flex-direction: column; align-items: center; }
+.prd-toolbar { color: var(--secondary); font-weight: 500; }
+.prd-toolbar .page-picker { max-width: 60%; }
+.prd-frame, .reader { flex: 1; min-height: 0; max-width: 908px; border-inline: 1px solid var(--divider); }
+.prd-version { position: relative; margin-left: auto; min-width: 0; flex: none; max-width: 48%; }
+.prd-version-button { max-width: 100%; width: 100%; height: var(--compact); padding: 0 8px; border-color: var(--border); color: var(--text); }
+.prd-version-current { min-width: 0; text-overflow: ellipsis; overflow: hidden; }
+.prd-version-date, .prd-version-changelog { font-size: var(--caption); color: var(--secondary); }
+.prd-version-badge { background: var(--selected); color: var(--accent-text); border-radius: var(--radius-sm); padding: 1px 6px; font-weight: 550; font-size: 11px; }
+.prd-version-menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 4px);
+  right: 0;
+  padding: 4px;
+  width: min(320px, 88vw);
+  max-height: 50dvh;
+  overflow: auto;
+  background: var(--elevated);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.prd-version-option { width: 100%; min-height: 36px; padding: 8px; text-align: left; border-radius: var(--radius); overflow-wrap: anywhere; }
+.prd-version-option:hover { background: var(--hover); }
+.prd-version-option[aria-pressed="true"] { font-weight: 600; background: var(--selected); color: var(--accent-text); }
+.prd-version-option-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.prd-version-option .prd-version-date { margin-left: auto; }
+.prd-version-changelog { display: block; margin-top: 4px; font-weight: 400; }
+.prd-attachments { flex: none; width: 100%; max-height: 32%; overflow: auto; background: var(--surface); border-top: 1px solid var(--border); }
+.prd-attachments h2 { margin: 12px 20px 0; font-size: var(--control); }
+.prd-attachments .file-list { padding-top: 4px; }
+.reader { width: 100%; overflow: auto; padding: clamp(16px, 4vw, 48px); background: var(--surface); }
+.markdown { font-size: var(--heading); line-height: 1.75; overflow-wrap: anywhere; }
+.markdown :is(h1,h2,h3,h4) { margin-block: 1.4em .5em; line-height: 1.3; }
+.markdown > :first-child { margin-top: 0; }
+.markdown h1 { font-size: 1.75em; }
+.markdown h2 { font-size: 1.4em; }
+.markdown :is(p,ul,ol,blockquote,pre,.table-scroll) { margin-block: 1em; }
+.markdown :is(ul,ol) { padding-left: 1.5em; }
+.markdown blockquote { margin-inline: 0; border-left: 3px solid var(--accent); color: var(--secondary); padding-left: 16px; }
+.markdown code { font: .9em var(--mono); background: var(--app-bg); }
+.markdown table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.markdown th, .markdown td { padding: 6px 12px; border: 1px solid var(--border); text-align: left; }
+.markdown th { background: var(--app-bg); }
+.markdown .table-scroll { overflow: auto; }
+.markdown img { max-width: 100%; height: auto; }
+.markdown a { color: var(--accent-text); text-decoration: underline; }
+.file-list { width: 100%; padding: 16px 20px; }
+.file-group h3 { color: var(--secondary); font-size: var(--caption); margin: 8px 0; }
+.file-list ul { list-style: none; padding: 0; margin: 0; }
+.file-list a, .file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  min-height: 40px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--divider);
+}
+.file-list a:hover, .file-row:hover { background: var(--hover); }
+.file-name { flex: 1; text-align: left; overflow-wrap: anywhere; }
+.file-type, .file-size { font-size: var(--caption); color: var(--secondary); }
+.file-row .btn { color: var(--accent-text); }
+.component-gallery { max-width: 1340px; padding: 20px 24px 48px; margin: auto; display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+.component-nav, .component-bar { display: flex; align-items: center; gap: 12px; }
+.component-nav { flex-wrap: wrap; gap: 4px; }
+.component-nav h2, .component-gallery > h2 { font-size: var(--heading); margin-right: 12px; }
+.component-nav .btn { height: var(--compact); padding: 0 10px; border-color: var(--border); background: var(--surface); }
+.component-nav .btn:hover { color: var(--accent-text); border-color: var(--accent); }
+.component-card { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; scroll-margin-top: 16px; }
+.component-card.is-versioned { display: grid; grid-template-columns: minmax(430px,1.15fr) minmax(0,1fr); }
+.component-bar { grid-column: 1/-1; border-bottom: 1px solid var(--divider); padding: 8px 12px 8px 20px; }
+.component-bar h3 { font-size: var(--body); overflow-wrap: anywhere; }
+.component-size { color: var(--muted); font-size: var(--caption); flex: none; font-variant-numeric: tabular-nums; }
+.component-bar .btn { margin-left: auto; }
+.component-preview { display: flex; padding: 20px; background: var(--app-bg); overflow: auto; }
+.component-frame { flex: none; margin: auto; }
+.component-notes { padding: 20px; color: var(--secondary); border-left: 1px solid var(--divider); overflow-wrap: anywhere; }
+.component-notes p { color: var(--text); }
+.component-notes dl { margin-block: 16px; display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 6px 12px; }
+.component-notes dt, .component-notes h4 { font-weight: 550; color: var(--text); }
+.component-notes pre, .markdown pre { overflow: auto; max-width: 100%; padding: 12px; border-radius: var(--radius); background: var(--app-bg); font: var(--caption)/1.65 var(--mono); }
+.component-notes pre { white-space: pre-wrap; margin-top: 6px; }
+@media (max-width: 1080px) {
+  .component-card.is-versioned { grid-template-columns: minmax(0,1fr); }
+  .component-notes { border-left: 0; border-top: 1px solid var(--divider); }
+}
+@media (max-width: 640px) {
+  .component-gallery { padding: 12px; gap: 12px; }
+  .component-preview { padding: 12px; }
+  .component-nav h2 { width: 100%; margin-bottom: 8px; }
+  .component-notes { padding: 12px; }
+  .file-type, .prd-version-button .prd-version-date { display: none; }
+  .file-list { padding-inline: 8px; }
+}

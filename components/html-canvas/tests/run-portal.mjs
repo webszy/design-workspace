@@ -1,46 +1,13 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {existsSync} from 'node:fs';
 import {cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
-import {createServer} from 'node:net';
+import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
-import {unstable_dev} from 'wrangler';
+import serveStatic from 'serve-static';
 import {openBrowser} from './browser.mjs';
 import {buildPortalFixture, withStaticPreview} from '../../../scripts/tests/portal-fixture.mjs';
-import {buildCatalog} from '../../../scripts/catalog.mjs';
 
-// The second project exists only in the temporary asset binding for this test.
-async function fixtureAssets(root) {
-  const assets=join(root,'assets');await cp('dist',assets,{recursive:true});
-  const replace=(html,id,data)=>html.replace(new RegExp(`(<script id="${id}"[^>]*>)[\\s\\S]*?(</script>)`),(_,a,b)=>a+JSON.stringify(data)+b);
-  const home=join(assets,'index.html');const html=await readFile(home,'utf8');
-  const projects=JSON.parse(html.match(/id="opendesignportal-projects"[^>]*>(.*?)<\/script>/s)[1]);
-  projects.projects.push({name:'Canvas QA',slug:'canvas-qa',href:'canvas-qa/'});
-  await writeFile(home,replace(html,'opendesignportal-projects',projects));
-  const viewer=await readFile(join(assets,'sample-project/index.html'),'utf8');
-  const item={file:'screens/home.html',label:'QA temporary board',group:'home'};
-  await mkdir(join(assets,'canvas-qa/screens'),{recursive:true});
-  await writeFile(join(assets,'canvas-qa/screens/home.html'),'<style>body{margin:0;background:#18976a}</style>');
-  const file='prd/acceptance.txt';
-  const attachment={file,href:file,filename:'acceptance.txt',kind:'text',group:'prd'};
-  await mkdir(join(assets,'canvas-qa/prd'),{recursive:true});
-  await writeFile(join(assets,'canvas-qa',file),'Canvas QA attachment\n');
-  const records=[{file:item.file,name:item.file}];
-  for(const category of ['app-store','google-play','ads']){
-    const files=category==='ads'?['listing.html']:['en/1.html','en/2.html','fr/1.html'];
-    for(const name of files){
-      const file=`marketing/${category}/${name}`;
-      await mkdir(dirname(join(assets,'canvas-qa',file)),{recursive:true});
-      await writeFile(join(assets,'canvas-qa',file),`<!doctype html><body>QA ${category} ${name}</body>`);
-      records.push({file,name:file});
-    }
-  }
-  const catalog=buildCatalog(records,'',{screens:[item]});
-  catalog.prd=[attachment];
-  await writeFile(join(assets,'canvas-qa/index.html'),replace(viewer,'opendesignportal-catalog',catalog));
-  return assets;
-}
 const tests=[];
 async function test(id,expected,fn){
   try{const actual=await fn();tests.push({id,expected,actual,status:'PASS'});}
@@ -49,37 +16,35 @@ async function test(id,expected,fn){
   console.log(result.status,id,result.status==='FAIL'?result.actual:'');
 }
 const temp=await realpath(await mkdtemp(join(tmpdir(),'canvas-portal-')));
-const sampleProject=existsSync('dist/sample-project/index.html');
-const slug=sampleProject?'sample-project':'canvas-sample';
-const root=sampleProject?process.cwd():temp;
-const groupCount=sampleProject?11:3;
-console.log(sampleProject?'Sample Project project':'Temporary projects built from the local scaffold');
-let browser,worker;
+const slug='canvas-sample';
+const groupCount=3;
+console.log('Temporary projects built from the local scaffold');
+let browser;
 try {
-  const assets=sampleProject?await fixtureAssets(temp):await buildPortalFixture(temp,slug);
-  // Wrangler's experimental dev API can hang if the host denies loopback.
-  const probe=createServer().listen(0,'127.0.0.1');
-  await once(probe,'listening');
-  probe.close();
-  worker=await unstable_dev(join(root,'worker/entry.js'),{config:join(root,'wrangler.jsonc'),local:true,ip:'127.0.0.1',port:0,inspectorPort:0,assets,
-    persist:false,logLevel:'error',
-    experimental:{disableExperimentalWarning:true,disableDevRegistry:true,watch:false,liveReload:false}});
-  const origin=`http://127.0.0.1:${worker.port}`;
+  const assets=await buildPortalFixture(temp,slug);
+  await withStaticPreview(temp,base=>runPortal(new URL(base).origin,assets));
+} finally {
+  await writeFile(process.env.CANVAS_PORTAL_RESULTS||'canvas-portal.json',JSON.stringify({project:slug,browser:browser?.version(),tests},null,2)+'\n');
+  try{await browser?.close();}finally{await rm(temp,{recursive:true,force:true});}
+}
+if(tests.some(t=>t.status!=='PASS'))process.exitCode=1;
+
+async function runPortal(origin,assets){
   browser=await openBrowser();const context=await browser.newContext({locale:"en-US",viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();page.setDefaultTimeout(8000);const errors=[];
   const allowedOrigins=new Set([origin]);
-  if (!sampleProject) context.on('request',request=>{
+  context.on('request',request=>{
     const url=new URL(request.url());
     if (/^https?:$/.test(url.protocol)&&!allowedOrigins.has(url.origin)) errors.push(`Unexpected request to ${url.origin}`);
   });
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
     window.loadingTotals=[];let begin=0,active=null;
-    window.sampleLoads=[];
+    window.groupLoads=[];
     document.addEventListener('click',e=>{if(e.target.closest('.screen-group'))begin=performance.now();},true);
     document.addEventListener('loadingprogress',e=>window.loadingTotals.push(e.detail.total),true);
     document.addEventListener('loadingstart',e=>{
-      active={start:begin,from:begin?'group-click':'navigation',total:e.detail.total};window.sampleLoads.push(active);
+      active={start:begin,from:begin?'group-click':'navigation',total:e.detail.total};window.groupLoads.push(active);
     },true);
     const draw=CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
@@ -131,14 +96,14 @@ try {
       assert.equal(await page.title(),name);
       assert.equal(await page.locator('.portal-brand .brand').innerText(),name);
       assert.equal(await page.locator('.portal-github').getAttribute('href'),'https://github.com/webszy/design-workspace');
-      const label=await link.innerText();assert.ok(label.includes(sampleProject?'示例应用':'Canvas Sample'));await link.click();await ready();
-      assert.equal(await page.locator('.viewer-header .brand').innerText(),name);
+      const label=await link.innerText();assert.ok(label.includes('Canvas Sample'));await link.click();await ready();
+      assert.equal(await page.locator('.workspace-sidebar .brand').innerText(),name);
       assert.equal(await page.locator('#tab-screens').getAttribute('aria-selected'),'true');return {label,guestStatus:response.status(),manifest:name};
     }finally{await guest.close();}
   });
   await page.goto(`${origin}/${slug}/#screens`);await ready();
-  await test('read-only','Public deployment exposes only built files and rejects writes',async()=>{
-    for(const path of ['/__portal/login','/__portal/logout','/__portal/share','/worker/index.js','/.env',`/${slug}/project.json`,`/${slug}/DESIGN.md`]){
+  await test('read-only','Local preview exposes only built files and rejects writes',async()=>{
+    for(const path of ['/__portal/login','/__portal/logout','/__portal/share','/scripts/dev.mjs','/.env',`/${slug}/project.json`,`/${slug}/DESIGN.md`]){
       const response=await context.request.get(origin+path,{maxRedirects:0});
       assert.equal(response.status(),404,path);
     }
@@ -151,15 +116,15 @@ try {
   });
   await test('groups',`${slug} default group, all ${groupCount} groups, both Home versions and clickable actions`,async()=>{
     const buttons=page.locator('.screen-group');const summary=[];
-    assert.equal(await buttons.count(),groupCount);assert.equal((await boards())[0].id,sampleProject?'screens/intro.html':'screens/first.html');
+    assert.equal(await buttons.count(),groupCount);assert.equal((await boards())[0].id,'screens/first.html');
     for(let i=0;i<groupCount;i++){
       const button=buttons.nth(i);await button.click();await ready();
       const expected=Number(await button.locator('.group-count').innerText());const ids=(await boards()).map(b=>b.id);
       const stats=await page.locator('html-canvas').evaluate(v=>v.getStats());assert.equal(ids.length,expected);assert.equal(stats.activeIframes+stats.fallbacks,0);
       const actions=page.locator('.screen-prompt-button');assert.equal(await actions.count(),expected);
       for(const action of await actions.all()) await action.click({trial:true});
-      await page.waitForFunction(()=>Number.isFinite(window.sampleLoads.at(-1)?.overlayHiddenMs));
-      const loading=await page.evaluate(()=>window.sampleLoads.at(-1));
+      await page.waitForFunction(()=>Number.isFinite(window.groupLoads.at(-1)?.overlayHiddenMs));
+      const loading=await page.evaluate(()=>window.groupLoads.at(-1));
       assert.ok(Number.isFinite(loading.firstBitmapMs)&&loading.firstBitmapMs<=loading.readyMs&&loading.readyMs<=loading.overlayHiddenMs,JSON.stringify(loading));
       const groupId=await button.getAttribute('data-group');
       summary.push({group:groupId,ids,peak:stats.peakIframes,loading});
@@ -180,6 +145,8 @@ try {
       return page.locator('#screens-loading-count').innerText();
     });
     await test('localLoading','An identifiable board-level loading indicator appears for a delayed board',async()=>{
+      // The Vue progress text may paint one frame before the engine's board titles.
+      await page.waitForFunction(()=>document.querySelector('html-canvas [aria-busy="true"]')?.checkVisibility());
       const state=await page.locator('html-canvas').evaluate(v=>({states:v.getArtboards().map(b=>b.status),localIndicators:[...v.querySelectorAll('[aria-busy="true"], [role="progressbar"], [role="status"], .artboard-loading')].filter(el=>el.checkVisibility()).length}));
       assert.ok(state.localIndicators>0,JSON.stringify(state));return state;
     });
@@ -195,20 +162,18 @@ try {
         const response=await anonymous.request.get(url.href);assert.equal(response.status(),200);
         const source=await readFile(join(assets,decodeURIComponent(url.pathname)),'utf8');
         assert.equal(await response.text(),source);
-        if (!sampleProject) {
-          assert.ok(text.includes(`projects/${slug}/preview/assets/components/v/1/index.js`));
-          const shared=await anonymous.newPage();
-          shared.setDefaultTimeout(8000);
-          shared.on('pageerror',error=>errors.push(error.message));
-          await shared.goto(url.href);
-          const action=shared.locator('odp-button > button');
-          await action.waitFor();
-          assert.equal(await action.evaluate(button=>getComputedStyle(button).backgroundColor),'rgb(37, 99, 235)');
-          assert.equal(await action.locator('odp-icon svg').count(),1);
-          for (const file of ['components/v/1/button.html','components/v/1/preview.js','components/v/1/preview.css',
-            'screens/home_v2.html','prd/v1.0/index.html','components/button.html','prototypes/index.html']) {
-            assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}`)).status(),200);
-          }
+        assert.ok(text.includes(`projects/${slug}/preview/assets/components/v/1/index.js`));
+        const shared=await anonymous.newPage();
+        shared.setDefaultTimeout(8000);
+        shared.on('pageerror',error=>errors.push(error.message));
+        await shared.goto(url.href);
+        const action=shared.locator('odp-button > button');
+        await action.waitFor();
+        assert.equal(await action.evaluate(button=>getComputedStyle(button).backgroundColor),'rgb(37, 99, 235)');
+        assert.equal(await action.locator('odp-icon svg').count(),1);
+        for (const file of ['components/v/1/button.html','components/v/1/preview.js','components/v/1/preview.css',
+          'screens/home_v2.html','prd/v1.0/index.html','components/button.html','prototypes/index.html']) {
+          assert.equal((await anonymous.request.get(`${origin}/${slug}/${file}`)).status(),200);
         }
       } finally {await anonymous.close();}
       return {originalPath:url.pathname,clipboard:true};
@@ -273,7 +238,7 @@ try {
     },{category,store});
     if(store&&count){await ready();assert.equal(await page.locator('.screen-prompt-button').count(),0);return {count};}
     assert.equal(await page.locator('html-canvas').count(),0);
-    if (!sampleProject && ['prd','prototypes','components'].includes(category)) assert.ok(count>0);
+    if (['prd','prototypes','components'].includes(category)) assert.ok(count>0);
     if(!count){assert.ok(await page.locator('#stage .empty-state').isVisible());return {count};}
     if(category==='prototypes')assert.equal(await page.locator('#stage iframe').count(),1);
     if(category==='components'){
@@ -292,10 +257,10 @@ try {
     assert.ok(versions.length>=2);
     for(const id of versions){
       await page.locator('#prd-version-button').click();await page.locator(`.prd-version-option[data-id="${id}"]`).click();
-      await page.waitForFunction(({id,sampleProject})=>{
+      await page.waitForFunction(id=>{
         const d=document.querySelector('.prd-frame')?.contentDocument;
-        return d?.URL.includes('/'+id+'/')&&(sampleProject?d.body?.innerText.length>100:d.body?.innerText===`Requirements ${id}`);
-      },{id,sampleProject});
+        return d?.URL.includes('/'+id+'/')&&d.body?.innerText===`Requirements ${id}`;
+      },id);
     }return versions;
   });
   await test('projectSwitch','Leave a capturing group and load a second project with overlapping IDs through the Portal index',async()=>{
@@ -305,7 +270,7 @@ try {
   });
   await test('prd-download','Download a non-HTML attachment from the temporary QA project and compare bytes',async()=>{
     await page.locator('#tab-prd').click();const next=page.waitForEvent('download',{timeout:8000});
-    await page.getByRole('button',{name:'下载',exact:true}).click();const download=await next;
+    await page.getByRole('button',{name:'Download',exact:true}).click();const download=await next;
     assert.equal(download.suggestedFilename(),'acceptance.txt');assert.equal(await readFile(await download.path(),'utf8'),'Canvas QA attachment\n');
     return {fixture:'canvas-qa',filename:download.suggestedFilename()};
   });
@@ -347,27 +312,46 @@ try {
       return {iframeCount:1,group:active};
     } finally {await fallback.close();}
   });
-  if (!sampleProject) await test('static-prompt','Static preview copies local instructions and a direct page URL',()=>
-    withStaticPreview(root,async base=>{
+  await test('static-prompt','A plain subpath host preserves project paths, links and PRD downloads',async()=>{
+    const host=join(temp,'static-host');
+    await cp(assets,join(host,'workspace'),{recursive:true});
+    const serve=serveStatic(host);
+    const server=createServer((req,res)=>serve(req,res,()=>res.writeHead(404).end()));
+    server.listen(0,'127.0.0.1');
+    await once(server,'listening');
+    try {
+      const base=`http://127.0.0.1:${server.address().port}/workspace/`;
       allowedOrigins.add(new URL(base).origin);
-      await page.goto(`${base}${slug}/#screens`);await ready();
+      const manifestURL=base+'assets/portal.webmanifest';
+      const manifest=await (await context.request.get(manifestURL)).json();
+      for(const key of ['start_url','scope'])assert.equal(new URL(manifest[key],manifestURL).href,base);
+      await page.goto(base);
+      await page.locator(`a[href="${slug}/"]`).click();await ready();
+      await page.reload();await ready();
       await page.locator('.screen-prompt-button').first().click();
       await page.locator('#prompt-copy').click();
       await page.waitForFunction(()=>document.querySelector('#prompt-copy').textContent==='Copied');
       const text=await page.locator('#prompt-text').inputValue();
       assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),text);
       assert.ok(text.includes(`projects/${slug}/preview/screens/first.html`));
-      assert.ok(text.includes('npm run dev:static'));
+      assert.ok(text.includes('npm run dev'));
       const direct=`${base}${slug}/screens/first.html`;
       assert.ok(text.includes(direct));
       await page.locator('#prompt-copy-url').click();
       await page.waitForFunction(()=>document.querySelector('#prompt-copy-url').textContent==='Copied');
       assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),direct);
-      return {clipboard:true,direct:true};
-    }));
+      await page.goto(direct);await page.locator('odp-button button').waitFor();
+      const response=await context.request.get(base+'canvas-qa/prd/v1.0/acceptance.txt');
+      assert.equal(response.status(),200);
+      assert.equal(response.headers()['content-disposition'],undefined);
+      await page.goto(base+'canvas-qa/#prd');
+      const next=page.waitForEvent('download');
+      await page.getByRole('button',{name:'Download',exact:true}).click();
+      const download=await next;
+      assert.equal(download.suggestedFilename(),'acceptance.txt');
+      assert.equal(await readFile(await download.path(),'utf8'),'Canvas QA attachment\n');
+      return {clipboard:true,direct:true,download:true};
+    } finally {server.close();}
+  });
   await test('errors','No uncaught runtime exceptions across Portal scenarios',()=>{assert.deepEqual(errors,[]);return errors;});
-} finally {
-  await writeFile(process.env.CANVAS_PORTAL_RESULTS||'canvas-portal.json',JSON.stringify({project:slug,browser:browser?.version(),tests},null,2)+'\n');
-  try{await browser?.close();}finally{try{await worker?.stop();}finally{await rm(temp,{recursive:true,force:true});}}
 }
-if(tests.some(t=>t.status!=='PASS'))process.exitCode=1;

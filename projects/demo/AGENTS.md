@@ -51,8 +51,8 @@ Reuse before extending. Extend before creating.
 ## 本地验证与交付
 
 - 页面使用相对路径，只引用本 App `preview/` 内的资源。不要手写工作台文件列表。
-- 在仓库根目录运行 `npm run dev:static`，从首页进入 `/demo/`，确认入口、链接和资源。服务已启动时运行 `npm run build` 后刷新页面。
-- 不要手改 `dist/`、`worker/.generated/` 和已有的 `preview/synced/`。构建只需本地项目文件。
+- 在仓库根目录运行 `npm run dev`，从首页进入 `/demo/`，确认入口、链接和资源。服务已启动时运行 `npm run build` 后刷新页面。
+- 不要手改 `dist/` 和已有的 `preview/synced/`。构建只需本地项目文件。
 - 未经用户明确要求，不部署、不发布、不上传项目文件。
 
 文件名和目录名使用语义明确的英文。没有明确需求时，不新增目录层级。

@@ -16,7 +16,7 @@ export function implementationPrompt({ projectName, screenName, slug, file, url,
 在该仓库工作时，先读根目录 AGENTS.md，再读 projects/${slug}/ 下的 AGENTS.md、DESIGN.md 和已有的 project.json。只采用已确认的设计决策。
 项目的 prd/ 存放需求，preview/ 下的 screens/、components/、prototypes/、marketing/ 分别存放页面、组件预览、原型和营销素材。静态资源放在 preview/assets/，使用相对路径引用。
 仅编辑本次任务涉及的源文件。保留原始参考、历史 PRD 和其他项目，不手改 preview/synced/ 或 dist/。
-修改设计后，在仓库根目录运行 npm run dev:static，打开终端打印的地址并进入 /${slug}/。服务已启动时运行 npm run build 后刷新，检查页面、链接和资源。`);
+修改设计后，在仓库根目录运行 npm run dev，打开终端打印的地址并进入 /${slug}/。开发服务会在保存后刷新工作台，检查页面、链接和资源。静态交付前运行 npm run build 和 npm run preview。`);
     const source = /^\d+$/.test(componentVersion)
       ? `当前页面的组件入口是 projects/${slug}/preview/assets/components/v/${componentVersion}/index.js。`
       : "从页面的相对引用确认实际组件版本，不假定旧项目已经安装组件。";

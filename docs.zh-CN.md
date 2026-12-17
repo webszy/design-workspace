@@ -40,7 +40,7 @@
 
 Design Workspace 是一个开源、本地优先的 UI 设计工作台。每个项目都在 `projects/` 下有独立目录。你可以直接在项目文件中设计，在门户预览，自行决定是否部署。无需 AI 服务或第三方设计工具。
 
-仓库名和 npm 包名均为 `design-workspace`。[wrangler.jsonc](wrangler.jsonc) 保留 Worker 标识 `opendesignportal`，以兼容已有部署绑定。
+仓库名和 npm 包名均为 `design-workspace`。Node.js 用于本地开发与构建，线上只需静态 HTTP 托管。
 
 设计预览页是 HTML、CSS 和 JavaScript。门户不会给这些页面再加一层应用框架。
 
@@ -49,15 +49,15 @@ Design Workspace 是一个开源、本地优先的 UI 设计工作台。每个�
 | Agent Agnostic | Agent 阅读 `docs.md` 或 `docs.zh-CN.md`、`AGENTS.md`，以及目标 App 的 `AGENTS.md` 和 `DESIGN.md`。 |
 | Local First | 需求、规范、设计稿和素材留在 App 目录里。 |
 | Git First | 提交源文件，以及项目规则要求提交的同步产物。不要提交密钥或 `dist/`。 |
-| Self-hosted | 可选托管是一个 Worker 加静态资源。本地设计不需要部署。 |
+| Self-hosted | 按需选择静态托管环境，只发布 `dist/`。本地设计无需部署。 |
 
 安装完成后，编辑文件和本地预览无需账号、外部 AI 服务或已部署的站点。下载依赖、加载自行引用的远程资源以及部署可能需要网络。
 
 ### 环境要求
 
-准备终端、Git、Node.js **22.12.0 或更高版本**（锁定的 Wrangler 4.171.0 声明的最低版本）、支持 v3 锁文件的 npm、文本编辑器和浏览器。根包未指定 npm 版本或 Node 引擎版本。本次在 macOS arm64、Git 2.55.0、Node 24.19.0、npm 12.2.0 和 Chrome 159 下验证流程，其他平台本次未验证。开始前用 `git --version`、`node -v` 和 `npm -v` 检查环境。
+准备 Git、编辑器、浏览器和支持 v3 锁文件的 npm。Node.js 需满足 `^20.19.0 || >=22.12.0`，与 [Vite 的环境要求](https://vite.dev/guide/) 一致。推荐使用 Node.js 24。本次使用 macOS arm64、Git 2.55.0、Node.js 24.19.0、npm 12.2.0 和 Chrome 159 验证，未验证其他平台。可先用 `git --version`、`node -v`、`npm -v` 核对。
 
-克隆和首次安装通常需要联网。安装时请包含开发依赖。构建使用 `parse5`，静态服务使用 `serve-static`。同一次安装还会装入 Worker 相关的 Wrangler 和浏览器测试用的 `playwright-core`。静态预览无需托管账号，也无需单独安装 CLI。依赖和资源都在本地时，可以断网继续编辑、构建和预览。远程字体、API、在线工具和部署仍需网络。
+克隆和首次安装通常需要联网。安装时请包含开发依赖。构建使用 `parse5`，静态服务使用 `serve-static`。浏览器测试使用同一次安装提供的 `playwright-core`。静态预览无需托管账号，也无需单独安装 CLI。依赖和资源都在本地时，可以断网继续编辑、构建和预览。远程字体、API、在线工具和部署仍需网络。
 
 ## 2. 快速开始
 
@@ -68,25 +68,24 @@ git clone https://github.com/webszy/design-workspace.git
 cd design-workspace
 ```
 
-**本地启动。** 以下命令均在仓库根目录执行。`npm ci` 根据 `package-lock.json` 安装依赖，会替换已有的 `node_modules/`。安装成功后，第二条命令构建门户并持续运行本地服务。
+**本地启动。** 以下命令在仓库根目录执行。`npm ci` 按锁文件安装依赖，替换已有的 `node_modules/`。让第二条命令启动的 Vite 开发服务保持运行。
 
 ```bash
 npm ci
-npm run dev:static
+npm run dev
 ```
 
-打开终端打印的地址，通常为 `http://127.0.0.1:8787/`。如果该端口被占用，以实际输出为准。点击 **Demo** 进入 `/demo/`，检查 Daylist 引导页，再从 Page Groups 切换到 **02 Today**。这里展示的是使用示例数据的界面。保留该终端，在第二个终端进入同一仓库根目录执行后续命令。结束时用 Ctrl+C 停止服务。
+打开终端打印的地址，通常为 `http://127.0.0.1:8787/`。如果该端口被占用，以实际输出为准。点击 **Daylist** 进入 `/demo/`，检查 Daylist 引导页，再从分组工具栏 切换到 **02 Today**。这里展示的是使用示例数据的界面。保留该终端，在第二个终端进入同一仓库根目录执行后续命令。结束时用 Ctrl+C 停止服务。
 
 ### 创建第一个设计项目
 
 ```bash
 npm run create-project -- my-app
-npm run build
 ```
 
-第一条命令把本地模板复制到 `projects/my-app/`，第二条重建站点。刷新 `/`，点击 **My App** 进入 `/my-app/`。此时静态 UI 栏目为空，组件栏目已有示例。生成的文件见[项目目录树](#4-仓库结构)，其中 `home.html` 在下一步手动创建。
+命令把本地模板复制到 `projects/my-app/`。项目列表自动刷新后，点击 **My App** 进入 `/my-app/`。界面设计栏目初始为空，组件栏目已有示例。生成的文件见[项目目录树](#4-仓库结构)。下一步手动添加 `home.html`。
 
-标识必须以小写英文字母开头，只能使用小写英文字母和数字，单词间可用一个连字符分隔。保留名见第 5 节。目录名与 `project.json` 中的 slug 必须一致。可修改 `name` 和 `desc` 调整卡片名称和搜索信息，文档标题在 `preview/index.html` 中修改。改完重新构建。重复建项会校验已有项目，不会覆盖。当前没有重命名或删除项目的命令。
+标识必须以小写英文字母开头，只能使用小写英文字母和数字，单词间可用一个连字符分隔。保留名见第 5 节。目录名与 `project.json` 中的 slug 必须一致。可修改 `name` 和 `desc` 调整卡片名称和搜索信息，文档标题在 `preview/index.html` 中修改。保存后开发预览自动更新，静态交付前重新构建。重复建项会校验已有项目，不会覆盖。当前没有重命名或删除项目的命令。
 
 ### 创建第一个 UI 设计
 
@@ -123,9 +122,9 @@ npm run build
 
 CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式表与模块。模块注册 `odp-button`，内联脚本处理点击。需要图片时，先把文件放到 `preview/assets/cover.png`，再在本页写 `<img src="../assets/cover.png" alt="Cover">`。页面目录加深时相应调整相对路径。引用的文件都放在本项目 `preview/` 内。
 
-1. 运行 `npm run build`，确认构建摘要包含 `my-app`。刷新 `/my-app/#screens`，选择 **Focus timer**，预览应显示 `25:00`。
-2. 点击**在新窗口打开**，在原页面 `/my-app/screens/home.html` 测试交互。点击 **Take a break**，应显示 `05:00`。缓存画布展示的是快照。
-3. 在源文件中把 `25:00` 改为 `15:00`，保存，再运行 `npm run build` 并刷新工作台，核对新值。服务不会自动监听文件变化，无需重启。
+1. 保存文件。在 `/my-app/#screens` 选择 **Focus timer**，预览应显示 `25:00`。
+2. 点击**打开**，在原页面 `/my-app/screens/home.html` 测试交互。点击 **Take a break**，应显示 `05:00`。缓存画布展示的是快照。
+3. 在源文件中把 `25:00` 改为 `15:00` 并保存。校验通过后工作台自动刷新。若另开了 HTML 原页面，请手动刷新那个标签页。
 
 ### 日常设计工作流
 
@@ -144,15 +143,21 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 
 **按需分享。** 到这里已可以独立完成本地设计。
 
-- **本地预览。** 运行 `npm run dev:static`，直接打开终端显示的回环地址。该地址仅限本机使用。
+- **本地预览。** 运行 `npm run dev`，直接打开终端显示的回环地址。该地址仅限本机使用。
 - **静态构建。** 运行 `npm run build` 重建 `dist/`。检查门户、所有项目预览、资源和 PRD。发布前排除私人文件、凭证和敏感数据。
-- **自主部署。** 核对[访问范围](#13-分享与访问范围)、Cloudflare 账号、Worker 名称和域名。仅在明确授权后运行 `npm run deploy`。在部署域名打开 `/my-app/`，选择页面并点击 **复制链接**。
+- **自主部署。** 用 `npm run preview` 检查已有构建，核对[访问范围](#13-分享与访问范围)。获授权后只将 `dist/` 发布到自选的静态托管环境。在托管站点中选择页面，点击 **复制链接**。
 
 ## 3. 架构
 
 ### 当前架构
 
-**Core** 直接读取项目文件。创建命令复制本地模板。构建发现预览和 PRD，在 `dist/` 生成门户与各 App 工作台。两种本地服务使用同一份构建结果。可以直接交付项目文件和提示词，无需部署。
+**Vue 3 + Vite + TypeScript + Native Web Components + Independent HTML Canvas Engine**
+
+左侧通栏放置项目搜索和分类导航。按 Ctrl+K 或 ⌘K 可按名称、标识和简介查找项目。右侧标题栏操作当前文件，工具栏切换画板组，底部状态栏显示所选画板和缩放比例。宽度不超过 880px 时使用抽屉导航，按 Escape 关闭。
+
+Vue 3 门户使用 TypeScript、组合式 API、单文件组件与原生 CSS。Apple × Linear 设计变量、随系统切换的深浅主题仅用于工作台外壳。项目在自己的文档内加载 HTML、CSS、JavaScript 和自定义元素，无需 Vue 运行时。
+
+**构建流程。** Node 校验项目配置，生成目录、页面元数据和 PRD 版本。Vite 只构建一次门户，使用相对资源地址，关闭自动清空输出目录。Node 为每个项目生成入口，复制过滤后的资源、原生组件、独立画布引擎与 PRD，最后校验本地引用。项目链接使用真实目录、查询参数和 URL 片段，无需路由兜底、Cloudflare Worker 或生产 Node 服务。
 
 **Integration** 可复用 Core 的文件处理和项目锁。Core 不导入具体适配器。可选的 [OpenDesign 集成](#6-opendesign-集成)把 HTML 和资源输出到本地 `preview/synced/`。构建读取已有产物，无需验证外部项目 ID、连接 daemon 或发起导出。项目文件可供不同 Agent 和设计体系使用，各 App 自行决定视觉规范。
 
@@ -160,14 +165,12 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 | --- | --- |
 | `portal/` | 公司门户和共用项目工作台的源文件。 |
 | `projects/<app>/preview/` | 该 App 可运行的设计文件。 |
-| `scripts/build.mjs` | 删除并重新生成 `dist/`，把清单写入每个项目工作台，并检查页面引用。 |
+| `scripts/build.mjs`、`scripts/site.mjs` | 静态构建命令和共用的目录生成、组装与校验流程。 |
 | `scripts/projects.mjs`、`scripts/create-project.mjs` | 项目发现、字段校验、目录锁和本地脚手架。 |
-| `scripts/integrations/opendesign/` | 可选的 CLI 发现、目录绑定、导出和同步后发布。 |
+| `scripts/integrations/opendesign/` | 可选的 CLI 发现、目录绑定和本地导出。 |
 | `components/html-canvas/` | 在浏览器里绘制同源 HTML 的组件。门户是它的一个宿主。组件不了解清单。 |
-| `worker/` | `worker/entry.js` 调用 `worker/index.js` 的只读处理函数，提供静态资源，设置响应头并处理 PRD 下载。 |
-| `wrangler.jsonc` | Worker 名称、资源绑定和 HTML 路由。自定义域名单独管理。 |
-
-`assets.run_worker_first` 为 `true`，所以部署后的请求先进入 Worker，再访问静态资源。`npm run dev:static` 不运行这个 Worker。
+| `scripts/develop.mjs`、`scripts/dev-snapshot.mjs` | Vite 提供门户热更新。每次项目重建在新进程和临时目录中完成。 |
+| `scripts/dev.mjs` | 已有 `dist/` 的只读预览及共用静态 HTTP 处理。 |
 
 构建把 html-canvas 的运行时模块和 `styles.css` 复制到 `dist/html-canvas/`。它不复制 `components/html-canvas/examples/` 或 `components/html-canvas/benchmark/`。
 
@@ -175,11 +178,11 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 
 ### 规划架构
 
-门户框架向 Vue 3、Vite 和 TypeScript 演进、可视化编辑和更完整的资产管理均为开发方向。当前门户使用 HTML、CSS 和 JavaScript 模块，在构建时发现文件，无需 Vue 工具链或资产数据库。
+可视化编辑和更完整的设计资产管理仍属后续方向。当前工作台直接读取文件和清单，无需资产数据库。
 
 ## 4. 仓库结构
 
-以下列出完成教程后的主要路径。日常设计只编辑 `projects/` 下的目标项目。门户、画布引擎、脚本、Worker、模板和测试属于框架维护范围。
+以下列出完成教程后的主要路径。日常设计只编辑 `projects/` 下的目标项目。门户、画布引擎、脚本、模板和测试属于框架维护范围。
 
 ```text
 .
@@ -189,16 +192,17 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 ├── docs.zh-CN.md
 ├── AGENTS.md
 ├── package.json
-├── wrangler.jsonc
 ├── homePage.png
 ├── portal.png
-├── worker/
-│   ├── entry.js
-│   └── index.js
 ├── components/html-canvas/
 │   ├── tests/
 │   └── benchmark/
+├── vite.config.ts
+├── tsconfig.json
 ├── portal/
+│   ├── index.html
+│   ├── src/
+│   └── assets/
 ├── shared/
 ├── _template/
 ├── projects/
@@ -220,6 +224,9 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 ├── scripts/
 │   ├── create-project.mjs
 │   ├── build.mjs
+│   ├── site.mjs
+│   ├── develop.mjs
+│   ├── dev-snapshot.mjs
 │   ├── dev.mjs
 │   ├── tests/
 │   └── integrations/opendesign/
@@ -244,12 +251,13 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 
 | 源文件 | 内容 |
 | --- | --- |
-| `portal/index.html`、`portal/i18n.js` | 项目搜索与门户共用的中英文导航文案。 |
-| `portal/viewer.html`、`portal/viewer.js`、`portal/styles.css` | 共用的项目工作台。 |
+| `portal/index.html`、`portal/src/main.ts`、`portal/src/App.vue` | 共用入口，根据当前目录加载项目列表或工作台。 |
+| `portal/src/layouts/`、`views/`、`components/` | 工作台布局、内容页、导航和控件。`CanvasViewer.vue` 负责挂载点、监听和销毁。引擎负责渲染、坐标、虚拟化和缓存。 |
+| `portal/src/types.ts`、`services/`、`i18n.ts`、`styles/` | 目录和路由类型、导航、剪贴板、按需加载引擎、国际化及样式变量。 |
 | `portal/screen-prompt.js`、`portal/screen-label.js`、`portal/component-frame.js` | 设计稿提示词、标签和组件尺寸测量。 |
 | `portal/favicon.ico`、`portal/assets/` | 图标、标志和 web manifest。 |
-| `scripts/*.mjs` | 本地项目、清单、PRD、预览、构建和部署脚本。 |
-| `scripts/integrations/opendesign/` | `cli.mjs`、`bind.mjs`、`binding.mjs`、`sync.mjs`、`publish.mjs`，以及历史诊断脚本 `check-local-binding.mjs`。 |
+| `scripts/*.mjs` | 本地项目、清单、PRD、预览、构建脚本。 |
+| `scripts/integrations/opendesign/` | `cli.mjs`、`bind.mjs`、`binding.mjs`、`sync.mjs`。 |
 | `scripts/tests/` | [命令](#10-命令) 中列出的 Node 测试。 |
 | `shared/design-systems/`、`shared/components/`、`shared/templates/`、`shared/assets/` | 公司级素材。资源子目录是 `icons/`、`illustrations/`、`images/`、`fonts/`、`animations/` 和 `sounds/`。不会部署。 |
 | `components/html-canvas/` | 构建只把 `index.js`、`renderer.js`、`viewport-content.js`、`virtualizer.js`、`cache-manager.js`、`resolution-manager.js`、`html-canvas.js` 和 `styles.css` 复制到 `dist/html-canvas/`。 |
@@ -274,7 +282,7 @@ CSS 复用模板里的设计变量。每个文档加载**同一版本**的样式
 | --- | --- |
 | `slug` | 必须与目录名一致。预览地址是 `/<slug>/`。 |
 | `name` | 门户卡片标题。为空时使用 slug。工作台文档标题仍来自 `preview/index.html` 的 `<title>`。 |
-| `desc` | 保存在项目记录里。门户卡片不显示 `desc`。 |
+| `desc` | 项目简介，显示在卡片中并参与搜索。 |
 
 已有项目无需迁移。缺少 `project.json` 时，构建用目录名作为项目名。`desc` 为空时依次使用旧字段 `description` 和页面简介。Core 忽略并保留额外字段，包括历史集成 ID。
 
@@ -381,7 +389,7 @@ node scripts/integrations/opendesign/sync.mjs --all
 | 写入 | 暂存检查通过后的 `projects/<app>/preview/synced/`，以及 `preview/synced/.opendesignportal-sync.json`。绑定时可能更新 `project.json`。 |
 | 不会 | 修改 `preview/` 里的原始设计 HTML，读取或覆盖 `prd/`，或部署。 |
 | 失败 | 保留上一份 `preview/synced/`。暂存目录被删除。命令打印 `错误：` 并以非零状态退出。 |
-| 检查 | 日志行 `已同步 <slug>：原地使用 N，复制 N，导出 N`。然后运行 `npm run build` 或 `npm run dev:static`，在浏览器中打开该 App。 |
+| 检查 | 日志行 `已同步 <slug>：原地使用 N，复制 N，导出 N`。然后运行 `npm run build` 或 `npm run dev`，在浏览器中打开该 App。 |
 
 规则：
 
@@ -396,8 +404,6 @@ node scripts/integrations/opendesign/sync.mjs --all
 导出页面如果链回工作台，会被写成一个指向项目工作台的短 HTML 跳转。工作台文件本身不会被当作设计页复制。
 
 如果同步页同时有一条公开路径，构建会在原来的公开地址放一个小跳转，指向 `synced/…`。这样旧链接仍然可用，又不会在原路径发布依赖 daemon 的字节。
-
-历史诊断脚本 `check-local-binding.mjs` 仍针对 `projects/retired-fixture/`，不参与普通项目测试。报告默认写入临时目录，也可以通过 `CANVAS_ACCEPTANCE_DIR` 指定输出目录。
 
 ## 7. 设计资产
 
@@ -460,7 +466,7 @@ preview/
 | `odp-dialog` | 组合标题、正文和页脚。调用 `open()`、`close(value)`，监听 `odp-open`、`odp-close`。可选 `backdrop-close`。 | [Dialog](./_template/preview/assets/components/v/1/dialog/README.md) |
 | `odp-tabbar` | 为每个 `odp-tabbar-item` 指定值。通过 `active` 设置选中项。页面监听 `odp-change` 并决定如何切换内容。 | [TabBar](./_template/preview/assets/components/v/1/tabbar/README.md) |
 
-**预览与扩展。** 运行 `npm run dev:static`，打开 `/<app>/#components`。修改后运行 `npm run build` 并刷新。版本分组展示真实交互、变体、状态、API、用法和项目相对源码路径。工作台从同源 iframe 读取文本。`preview.js` 将 `template#usage` 的内容克隆到当前预览文档，页面上的用法示例直接运行项目实现。工作台自身不注册项目组件。
+**预览与扩展。** 运行 `npm run dev`，打开 `/<app>/#components`。保存后工作台自动刷新。版本分组展示真实交互、变体、状态、API、用法和项目相对源码路径。工作台从同源 iframe 读取文本。`preview.js` 将 `template#usage` 的内容克隆到当前预览文档，页面上的用法示例直接运行项目实现。工作台自身不注册项目组件。
 
 1. 确认组件版本，查看本项目组件 README、变体、变量与其他引用页面。先复用，再用 HTML 属性、JS 属性、内容组合和 CSS 自定义属性调整。
 2. 兼容扩展时修改项目自己的实现和限定作用域的样式。同步更新组件 README 和预览，回归所有引用页面。破坏性修改先记录影响，保留稳定实现。
@@ -471,7 +477,7 @@ preview/
 
 ### 页面清单
 
-构建扫描 `preview/`、`preview/synced/` 和该 App 的 `prd/`。它只在 `dist/` 里用 `portal/viewer.html` 覆盖每个 App 的 `preview/index.html`。源文件 `preview/index.html` 仍然是工作台配置。所有 App 共用这一套 Viewer。
+构建扫描 `preview/`、`preview/synced/` 与 `prd/`。编译后的门户模板仅在输出目录中替换项目入口。项目源文件 `preview/index.html` 继续提供元数据和配置。
 
 打开项目后进入 Screens。
 
@@ -497,10 +503,10 @@ App Store 也按原始尺寸展示 `preview/marketing/app-store/<语言代码>/`
 
 - 标题：`project.json` 的 `name`，否则是 slug。
 - 副标题：slug。
-- 卡片不显示 `desc`。首页搜索仍匹配 `name`、`slug` 和 `desc`。占位文案是 `搜索名称、slug 或简介`。
+- 卡片显示 `desc`。搜索匹配 `name`、`slug` 和 `desc`。
 - 预览地址使用 slug。
 - 图标：`preview/assets/` 中第一个存在的 `icon.svg`、`icon.png`、`icon.webp`、`icon.jpg`、`icon.jpeg`、`app-icon.svg` 或 `app-icon.png`。没有图标时，卡片显示名称的字母标记。
-- 末尾控件文案是 `打开预览`，使用强调色 `#2563EB`，后面有一个图标。
+- 可在 `preview/assets/cover.webp` 放置封面，也支持 PNG、JPEG 和 AVIF。点击卡片打开项目，底部数字链接到实际有内容的分类。
 
 ### 页面、分组、注释和链接
 
@@ -545,25 +551,25 @@ Hash 路由：
 
 工作台中的 Screens：
 
-- 左侧 Page Groups 列出每组及页面数，可以折叠。
+- 右侧工具栏显示分组和页数，分组较多时可横向滚动。标题栏可收起或展开侧边栏。
 - 打开时选择清单顺序中的第一个有效组。
 - 只有当前组的 Screen HTML 会作为 Artboard 交给 `components/html-canvas/`。
 - 切换组时销毁上一组的画布。
-- 单页组以 100% 水平居中。多页组按宽度适配并回到顶部。
-- 全屏 Loading 统计首屏可见页面，画布发出 `ready` 后收起。
+- 最多四张画板时默认完整展示，较大的组按宽度适配。商店海报默认全部适配。手动缩放和平移优先。
+- 加载提示跟踪首屏可见画板，收到 `ready` 后收起。超时可重试。
 - Screens 使用 `render-mode="cached"`。自动布局每行 4 个画板。
-- 滚轮、触控板和原生滚动条可以浏览后续行。Ctrl 或 Command 加滚轮缩放。工具栏有 Fit All、重置视图和打开原页面。
-- 点击画板标题的 AI 按钮打开提示词。**Copy Prompt** 包含项目、页面文件、任务、编辑约束和验证步骤。
-- **复制链接** 在工具栏中复制所选页面地址，在提示词弹窗中复制当前画板地址。**复制提示词** 包含该直链及源文件路径。回环地址只能在本机使用。
+- 滚动浏览后续行，拖动画布可平移。Ctrl 或 Command 加滚轮缩放。底部状态栏提供缩放、显示全部与重置操作，标题栏的「打开」可查看当前原稿。
+- 点击画板标题的星光按钮打开提示词。**Copy Prompt** 包含项目、页面文件、任务、编辑约束和验证步骤。
+- **复制链接** 在标题栏中复制所选页面地址，在提示词弹窗中复制当前画板地址。**复制提示词** 包含该直链及源文件路径。回环地址只能在本机使用。
 - 浏览器没有 HTML-in-Canvas API 时，工作台按清单中的设备尺寸排列 iframe。按钮仍在卡片标题上。
 - Screen 的 `description` 画在该页面下方，12px，最多两行。页面缩放时说明保持 CSS 尺寸。没有说明的页面保持原来的间距。浏览器没有 HTML-in-Canvas 时，iframe 列表在每个页面下方显示同一段说明。
 - 画布组件接收 Artboard 和可选的操作按钮。它不读取清单。
 
 Components：
 
-- 每个 HTML 文件一张白色卡片。标题栏显示名称、像素尺寸和「在新窗口打开」。
+- 每个组件预览显示原始文档、像素尺寸和在新窗口打开的入口。
 - 页面配置里同时写了 `width` 和 `height` 时，iframe 使用这组尺寸。否则宽度是 390，高度在加载后测量组件根元素，内容变化时更新。
-- 卡片在 iframe 上下各留 16px。留白在卡片上，不在组件文档里。
+- 留白在组件文档外部。窄屏下固定尺寸预览可在容器内横向滚动。
 - 组件目录中的图片、视频和 PDF 仍排在卡片下面的文件列表里。
 
 广告使用文件列表，商店分类使用上文的分组预览。
@@ -590,13 +596,14 @@ PRD 文件位于 `projects/<app>/prd/`。同步不读取、不覆盖它们。构
 | `version.json` | 可选。字段是 `version`、`date` 和 `changelog`。没有该文件时，版本号用目录名，日期和变更说明留空。不要编造。 |
 | 排序 | 较新的版本号在前。`v1.10` 排在 `v1.9` 之前。 |
 | Legacy | 没有放进版本目录的文件保持原位，并作为 Legacy 展示。没有要求时不要删除、覆盖或迁移。 |
-| 工作台 | PRD 是 Screens 之前的一栏。打开项目后仍进入 Screens。工具栏可以选择版本。最新版本标为 Latest。只有一个版本时也显示版本号。 |
+| 工作台 | 侧边栏进入「需求文档」，上方工具栏切换文档和版本。最新版本带有标记，单一版本也显示版本号。 |
 | HTML | 在 iframe 中按文档自己的版式阅读，不限制成手机尺寸。优先打开该版本的 `index.html`，否则打开第一份 HTML。有多份 HTML 时可以切换。Legacy 优先打开 `prd/index.html`。 |
-| 其他文档 | Markdown、PDF、Word、Excel、TXT 及同类文件是下载列表：原始文件名、类型、图标、大小和下载按钮。不在页面里预览。 |
+| Markdown | `.md` 和 `.markdown` 可直接阅读。按需加载 `marked` 分词，Vue 按允许的节点生成列表、表格、代码、引用与本地图片。原始 HTML 按文本显示。仅启用本项目 PRD 目录内的链接和图片。 |
+| 下载 | 所有非 HTML 文档，包括 Markdown、PDF、Word、Excel 和 TXT，均保留原名、类型、大小和下载操作。 |
 | 依赖 | HTML PRD 使用的 CSS、JavaScript、图片和字体会随页面复制，但不列入文档列表。`version.json` 只作为版本信息。 |
 | 可见范围 | 任何能访问站点的人都能查看已部署的 PRD 和附件。部署前逐一检查所有版本。 |
 
-`version.json` 不是列出的文档。非 HTML 的 PRD 下载会设置 content disposition。
+下载按钮通过同源请求获取文件，使用 Blob 和浏览器的 `download` 属性按原文件名保存，不依赖 `Content-Disposition`。若托管方未设置 `Content-Disposition: attachment`，直接打开附件地址时浏览器可能内联显示。HTML、CSS、模块和图片应保持内联加载。
 
 ## 9. HTML Canvas
 
@@ -663,27 +670,29 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 | --- | --- | --- | --- | --- | --- |
 | `npm ci` | 安装锁定的依赖 | `.` | — | 安装摘要 | 替换 node_modules/ |
 | `npm run create-project -- my-app` | 创建项目 | `.` | `my-app` | My App | 仅新建 projects/my-app/ |
-| `npm run dev:static` | 本地预览 | `.` | `--port N / -p N` | 回环地址 | 构建并启动 HTTP 服务 |
+| `npm run dev` | Vite 与本地项目预览 | `.` | `--port N / -p N` | 回环地址 | 热更新与临时项目产物 |
+| `npm run dev:static` | `dev` 的兼容别名 | `.` | `--port N / -p N` | 回环地址 | 与 `dev` 相同 |
 
-### 构建、Worker 开发与部署
+### 静态构建与预览
 
 | 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
 | --- | --- | --- | --- | --- | --- |
 | `npm run build` | 生成站点 | `.` | — | 项目与文件统计 | 重建 dist/ |
-| `npm run dev` | 启动本地 Worker | `.` | `--port N` | Worker 地址 | 构建并写入本地 Wrangler 状态 |
-| `npm run deploy` | 部署全部项目 | `.` | — | Wrangler 结果 | 构建并更新远端，需授权 |
+| `npm run preview` | 预览已有 `dist/` | `.` | `--port N / -p N` | 回环地址 | 仅启动 HTTP 服务 |
 
 ### 测试与维护
 
 | 命令 | 用途 | 执行目录 | 参数 | 输出 | 副作用 |
 | --- | --- | --- | --- | --- | --- |
-| `npm test` | 仓库测试 | `.` | — | Node 测试摘要 | 临时测试项目 |
+| `npm run typecheck` | Vue 单文件组件与 TypeScript | `.` | — | vue-tsc 诊断 | 不生成文件 |
+| `npm test` | 仓库测试 | `.` | — | Node 测试摘要 | 临时样例 |
+| `npm run test:dev` | Vite、项目刷新和 Markdown | `.` | — | 浏览器断言 | 临时项目与回环服务 |
 | `npm run test:components` | 组件交互 | `.` | — | 浏览器断言 | 临时项目和服务 |
 | `npm run test:canvas` | 依次运行四组测试 | `.` | — | 综合退出状态 | 包含下方四项副作用 |
 | `npm run test:canvas:unit` | 渲染与缓存 | `.` | — | Node 测试摘要 | 不生成报告文件 |
 | `npm run test:canvas:integration` | 集成与分组 | `.` | — | Node 测试摘要 | 本地测试 |
 | `npm run test:canvas:e2e` | 浏览器画布 | `.` | — | 用例结果 | 写入 canvas-e2e.json |
-| `npm run test:canvas:portal` | 工作台与本地 Worker | `.` | — | 用例结果 | 构建并写入 canvas-portal.json |
+| `npm run test:canvas:portal` | 工作台与本地静态服务 | `.` | — | 用例结果 | 构建并写入 canvas-portal.json |
 | `npm run test:canvas:virtualization` | 视口冒烟测试 | `.` | — | 浏览器指标 | 写入 virtualization-smoke.json |
 | `npm run test:canvas:acceptance` | 设备验收 | `.` | `--headed` | devices.json 或 headed.json | 写入报告目录和截图 |
 
@@ -703,10 +712,8 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 | `node scripts/integrations/opendesign/cli.mjs` | 检查可选 CLI | `.` | — | 版本和路径 | 探测本机 CLI |
 | `node scripts/integrations/opendesign/bind.mjs` | 注册目录 | `.` | `my-app` | 绑定状态 | 外部注册并写入本地元数据 |
 | `node scripts/integrations/opendesign/sync.mjs` | 导出设计 | `.` | `my-app / --all` | 同步结果 | 成功后替换 synced/ |
-| `node scripts/integrations/opendesign/publish.mjs` | 同步后部署 | `.` | `my-app / --all` | 部署状态 | 远端整站更新，需授权 |
-| `node scripts/integrations/opendesign/check-local-binding.mjs` | 仅适用历史 retired-fixture 项目 | `.` | — | opendesign.json | 临时导出和报告 |
 
-建项命令中的示例标识直接替换即可。可选同步和发布脚本省略标识时会选择所有符合条件的项目，使用前先看第 6 节。历史诊断脚本所需项目不在本仓库中。
+建项时请替换示例标识。可选同步脚本省略标识时会选择所有符合条件的项目，使用前先看第 6 节。
 
 建议在临时副本运行会写报告的脚本，避免覆盖已有结果。验收与回归脚本默认写入 `components/html-canvas/benchmark/reports/phase01-03-full-regression/`。用 `CANVAS_ACCEPTANCE_DIR` 指定新目录。两个旧版 review 基准依赖 Git 对象 `2b43946`，先运行 `git cat-file -t 2b43946` 检查。本次克隆中缺少该对象。
 
@@ -718,33 +725,14 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 | `node scripts/integrations/opendesign/bind.mjs` | 外部目录注册和本地绑定字段。 | 重试前检查待确认的注册结果。 |
 | `node scripts/integrations/opendesign/sync.mjs` | `preview/synced/`、绑定文件、锁和暂存目录。 | 保留上一份同步预览。退出码 1。 |
 | `build` | 删除 `dist/` 后重建。 | 设计稿引用损坏时，打印 `错误：` 后以状态 1 退出。默认页、页面配置文件或原型缺失只产生警告，不会让构建失败。 |
-| `dev` | 与 build 相同，然后启动本地 Wrangler 进程。 | Wrangler 打印绑定或配置错误。 |
-| `dev:static` | 与 build 相同，然后启动 Node 静态服务器。 | 8787 被占用且没有指定端口时，改听一个临时端口并打印该地址。指定的端口被占用则失败。 |
-| `deploy` | 构建，然后远程执行 `wrangler deploy`。 | wrangler 非零状态会停止进程。 |
-| `node scripts/integrations/opendesign/publish.mjs` | 集成同步后部署整个门户。 | 任一步失败或无可同步项目时停止。 |
-
-所有部署和发布命令都会改变远程 Worker。仅在用户明确要求时运行。
-
-`npm run dev -- --port 8000` 会把 `--port 8000` 追加到 Wrangler 命令。`npm run dev:static -- --port 8000` 由 `scripts/dev.mjs` 处理。`PORT` 也可以设置这个静态端口。
+| `dev`、`dev:static` | 写入 Vite 缓存和临时预览目录，保留已有 `dist/`。 | 首次构建失败时停止启动，后续失败保留上次成功的预览。 |
+| `preview` | 直接提供已有产物，不重建。 | 缺少入口或产物包含符号链接时停止启动。请先用 `npm run build` 重新构建。 |
 
 ## 11. 配置
 
-### `wrangler.jsonc`
+### 本地端口
 
-| 字段 | 本仓库中的值 |
-| --- | --- |
-| `name` | `opendesignportal` |
-| `main` | `worker/entry.js` |
-| `compatibility_date` | `2026-12-05` |
-| `workers_dev` | `false` |
-| `preview_urls` | `false` |
-| `assets.directory` | `./dist` |
-| `assets.binding` | `ASSETS` |
-| `assets.html_handling` | `auto-trailing-slash` |
-| `assets.not_found_handling` | `none` |
-| `assets.run_worker_first` | `true` |
-
-自定义域名不写在这个文件里。`workers_dev: false` 和 `preview_urls: false` 表示这份配置不发布 workers.dev 主机名，也不发布 Preview URL。主机名在本文件之外，由实际部署时的账号设置附加。
+可用 `npm run dev -- --port 8000` 或 `npm run preview -- -p 8000` 指定端口，命令行参数优先于 `PORT`。默认监听 `127.0.0.1:8787`，默认端口被占用时会打印另一个可用端口。指定端口被占用时启动失败。无需账号、云服务商配置或环境变量文件。
 
 ### 可选的 OpenDesign 环境变量
 
@@ -766,29 +754,18 @@ Artboard 的 `src` 必须是同源相对地址。绝对 URL、协议相对 URL�
 
 ## 12. 本地开发
 
-日常设计运行 `npm run dev:static`。测试 Worker 时可选择空闲端口运行 `npm run dev -- --port 54431`。直接打开输出的网址即可。两种方式都无需本地环境配置文件。
+运行一次 `npm run dev`。Vite 在 `/__vite/` 下提供门户模块和热更新。项目元数据、`screens.config.js`、HTML、CSS、脚本和 PRD 修改后会重新生成、过滤和校验。成功后工作台自动刷新。若仍显示旧版，请检查终端报错。单独打开的原文件需要手动刷新。
 
-| | `npm run dev` | `npm run dev:static` |
-| --- | --- | --- |
-| 进程 | Wrangler 本地 Worker | `scripts/dev.mjs` |
-| 绑定地址 | `127.0.0.1`。脚本不传 `--port`。Wrangler 打印 URL。它常用的本地端口是 8787。 | `127.0.0.1:8787`；如果 8787 被占用且没有传 `--port`，则改用空闲端口 |
-| 适用场景 | 检查 Worker 路由、响应头和下载行为 | 查看本地预览文件 |
+单独检查静态产物时，在仓库根目录执行以下命令。
 
-`scripts/dev.mjs` 用 `serve-static` 提供 `dist/`，扩展名是 `html` 和 `htm`，所以 `/<app>/screens/home` 和 `/<app>/screens/home.html` 都能打开。该中间件会把目录地址重定向到带结尾斜线的地址。部署后的 HTML 遵循 `wrangler.jsonc` 里的 `auto-trailing-slash`。
-
-两个本地服务器都只在启动时构建一次，不监视源文件。修改 App 后，在另一个终端运行 `npm run build`，然后刷新浏览器。仅当需要更新外部导出结果时，才在构建前执行可选同步。
-
-门户地址形式：
-
-```text
-/
-/<app-name>/
-/<app-name>/screens/home.html
+```bash
+npm run build
+npm run preview
 ```
 
-预览页面使用相对路径。
+两种本地服务共用 `serve-static` 提供项目文件，仅 `dev` 开放门户开发模块。本地支持省略 `.html` 和 `.htm`，例如 `/my-app/screens/home` 可打开 `/my-app/screens/home.html`。分享时请使用完整文件名。项目目录 `/my-app/` 解析为其中的 `index.html`。请使用 HTTP 访问模块、内嵌页面和下载文件。
 
-CI 可以在没有 OpenDesign 的情况下基于仓库文件安装依赖、创建项目、测试、构建、运行本地 Worker 和部署。远程部署仍需授权和 Cloudflare 凭据。
+构建读取当前工作空间及已有同步产物，不接受附加参数，不触发远程同步或部署。
 
 ## 13. 分享与访问范围
 
@@ -798,34 +775,30 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 
 **检查完整构建产物。** 直链打开单个页面，访问者也可以浏览同一构建中的其他项目、PRD、原型和资源。链接没有内置有效期。即使文件没有导航入口，也应逐一核对。发布前从构建输入中排除私人内容并重新构建。
 
-Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `405`。创建项目和编辑源文件均在本地完成。站点没有上传、管理或编辑源码的接口。Worker 保留资源 MIME 类型，为可下载的 PRD 文档设置附件响应头，并设置 `Referrer-Policy: no-referrer`。HTML 和下载文件使用 `private, no-store`，样式、脚本和媒体文件复用前需重新验证缓存。
+发布前排除私人项目和 PRD、未公开业务资料、客户数据、API 密钥、访问令牌、密码、私有服务配置及未获授权的设计资源。逐项核对 `dist/`，包括未列入导航的组件。仅展示 Demo 时，建议在独立工作空间中只保留已获授权的内容。
 
-构建还会写入：
-
-- `dist/robots.txt`，内容是 `User-agent: *` 和 `Disallow: /`。
-- `dist/_headers`，为 `/*` 设置 `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet`、`Referrer-Policy: same-origin` 和 `X-Content-Type-Options: nosniff`。
+只构建和托管可信内容。同源预览可以执行 JavaScript，PRD 与原型的 iframe 当前没有 `sandbox` 属性。项目分目录及各文档独立的组件注册表无法隔离不可信代码。
 
 ## 14. 部署
 
-部署是可选的远程操作。没有明确要求时不要运行。
+获得明确授权后，只把 `dist/` 中的文件交给静态 HTTP 服务器。禁止公开 Git 仓库根目录或 `projects/`。线上无需 Node.js 进程、数据库、认证服务器或特定服务商的 SDK。
 
-**发布前核对目标。** 核对 Cloudflare 账号、线上 Worker 名称（`opendesignportal`）、域名和托管环境的访问规则。如果旧站点包含私人内容，请在更新前通过托管环境限制访问或排除这些内容。
+1. 执行 `npm ci` 和 `npm run build`，再用 `npm run preview` 检查产物。若脚本动态拼接资源名，可用相对路径的 preload 链接帮助构建脚本检查引用。
+2. 将文件挂载到 `/` 或 `/workspace/` 等子路径，保留相对路径、大小写与完整文件名。项目中以 `/` 开头的链接仍指向域名根目录，构建不会自动改写。
+3. 在托管环境逐项核对下表。静态文件本身无法设置 HTTP 响应头。用新的浏览器会话验证首页、页面直链、刷新、下载与缺失文件。
 
-| 命令 | 作用 |
+| 行为 | 本地预览策略与托管配置建议 |
 | --- | --- |
-| `npm run deploy` | `node scripts/build.mjs --deploy`。先构建，再用 `node_modules/.bin/wrangler` 执行 `wrangler deploy`。 |
-| `node scripts/integrations/opendesign/publish.mjs my-app` | 通过适配器同步指定 App，然后构建并部署**整个门户**。 |
-| `node scripts/integrations/opendesign/publish.mjs` 或 `node scripts/integrations/opendesign/publish.mjs --all` | 同步有 ID 或待恢复绑定的所有 App，随后构建并部署整站。没有可同步项目或任一步失败时停止。 |
+| 访问 | 允许 `GET` 和 `HEAD`，拒绝写请求。本地返回 `405` 和 `Allow: GET, HEAD`。关闭目录列表，无需上传或管理接口。 |
+| 路由 | 目录重定向到同源、带结尾斜线的地址，解析 `index.html`。缺失文件返回 `404`，避免统一回退到门户首页。旧同步地址使用 HTML 相对跳转。 |
+| 类型 | HTML 使用 `text/html`，CSS 使用 `text/css`，JS 和 MJS 使用 JavaScript 类型，其他资源使用匹配的 MIME 类型。设置 `X-Content-Type-Options: nosniff`。 |
+| PRD | 若要求附件直链强制下载，为可下载文档设置 `Content-Disposition: attachment`。详见 [PRD 管理](#8-prd-管理)。 |
+| 缓存 | HTML、下载、重定向和错误使用 `Cache-Control: private, no-store` 及 `CDN-Cache-Control: no-store`。样式、脚本、媒体和字体使用 `Cache-Control: public, max-age=0, must-revalidate`。 |
+| 来源与索引 | 全站设置 `Referrer-Policy: no-referrer` 和 `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet`，覆盖直接访问的文件。 |
 
-运行 `npm run deploy` 时不追加参数。此命令部署当前工作树中的整个门户，不做外部同步。可选适配器的项目标识只限定同步范围。
+门户和工作台页面保留 robots 与 referrer 元数据。`dist/robots.txt` 对所有爬虫声明禁止抓取。子路径托管时，请与域名管理者核对根目录 `/robots.txt` 中对应路径的规则。爬虫指令和 `noindex` 均不能限制访问。
 
-如果 Cloudflare Workers Builds 连接了本仓库，使用：
-
-- 构建命令：`npm run build`
-- 部署命令：`npx wrangler deploy`
-- 根目录：仓库根目录
-
-设计稿如果用脚本拼接资源名，可以用相对路径的 preload 把这些文件标出来，让引用扫描能够看到。
+**本地验证。** 使用 Python `http.server` 在 `/` 和 `/design-workspace/` 提供独立构建副本。带扩展名的 HTML 直链可用，省略页面扩展名返回 `404`，POST 返回 `501`。没有附件、缓存和索引响应头时，工作台仍可下载文档。GitHub Pages、Vercel、Cloudflare Pages、Nginx 等生产托管环境尚未验证。
 
 ## 15. 测试与性能记录
 
@@ -837,7 +810,7 @@ Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `40
 
 ### Stage 04 · 2026-12-12
 
-项目创建、默认构建和发布流程使用本地文件。外部绑定与导出由可选适配器负责。Copy Prompt 可通过仓库路径交付页面。[Stage 04 实施报告](stage-04-implementation-report.md)记录了依赖审计、兼容性说明、测试结果和未验证项。
+项目创建与构建使用本地文件。外部绑定与导出由可选适配器负责。Copy Prompt 可通过仓库路径交付页面。[Stage 04 实施报告](stage-04-implementation-report.md)记录了依赖审计、兼容性说明、测试结果和未验证项。
 
 运行 `npm test` 执行仓库测试，运行 `npm run build` 检查本地清单和资源引用。
 
@@ -859,10 +832,8 @@ Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `40
 
 - [components/html-canvas/benchmark/README.md](components/html-canvas/benchmark/README.md)：2026-12-10，arm64 macOS 27.0.1，无头 Chrome 158.0.8127.108，基线提交 `2b43946`，260×340 画板，浏览器视口 1280×900，组件视口 1200×465，DPR 1。
 - [components/html-canvas/benchmark/lod-results.md](components/html-canvas/benchmark/lod-results.md)：2026-12-11，无头 Chrome 158.0.8127.108，cached 模式，64 MiB 预算，并发 2。
-- [components/html-canvas/benchmark/virtualization-results.md](components/html-canvas/benchmark/virtualization-results.md)：Apple M4，无头 Chrome 158.0.8127.108。冻结基线归档是 `components/html-canvas/benchmark/baselines/phase03-before-virtualization.tar.gz`，SHA-256 为 `fcbf72b0bb052a50c40c97654fffeba668609e940150a0ddfcde261c06b8548f`，Git HEAD 为 `2b439466cb28930795f7d017beb967f615b794e9`，冻结时还包含未提交文件。
-- [components/html-canvas/benchmark/reports/phase01-03-full-regression/](components/html-canvas/benchmark/reports/phase01-03-full-regression/)：已保存的回归产物，包括那次运行的 retired fixture 截图。
-
-这些报告包含 retired fixture，是因为当时的夹具是它。不要把缺少 `projects/retired-fixture` 目录理解成当前产品功能损坏。
+- [components/html-canvas/benchmark/virtualization-results.md](components/html-canvas/benchmark/virtualization-results.md)：Apple M4，无头 Chrome 158.0.8127.108。移除旧项目资料后的基线归档是 `components/html-canvas/benchmark/baselines/phase03-before-virtualization.tar.gz`，SHA-256 为 `d6f31cf7af32ac396cd26cd4bf3c2fa160c3f13fa2789a0cfdc7be501759e441`，Git HEAD 为 `2b439466cb28930795f7d017beb967f615b794e9`，冻结时还包含未提交文件。
+- [components/html-canvas/benchmark/reports/phase01-03-full-regression/](components/html-canvas/benchmark/reports/phase01-03-full-regression/)：组件回归测试记录。
 
 下面是 2026-12-10 独立组件运行的摘要。箭头表示旧路径到 cached 路径。空闲 CPU 一列和该次运行的其余说明留在所链接的 benchmark 文件中。
 
@@ -873,43 +844,27 @@ Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `40
 | 50 | 148 → 115 | 50 → 0 | 592.0 → 530.9 | 60.0 → 60.0 | 16.7 → 16.8 |
 | 100 | 310 → 120 | 100 → 0 | 660.9 → 533.0 | 60.0 → 60.0 | 16.7 → 16.8 |
 
-同一天、同一套 12 个页面的 retired fixture Home 组，三次结果的中位数：
-
-| Home 两个版本 | 旧版 | cached |
-| --- | ---: | ---: |
-| 首次有效绘制 ms | 83.6 | 161.6 |
-| 首绘后活跃 iframe | 2 | 0 |
-| 缩放 FPS | 7.5 | 60.0 |
-| 缩放 P95 ms | 266.7 | 16.8 |
-| 缩放期间 `drawElementImage` 次数 | 124 | 0 |
-| 缩放期间 `drawImage` 次数 | 0 | 62 |
-| 缩放前 renderer RSS（MiB） | 650.0 | 647.6 |
-
-11 个组的首次有效绘制耗时相加，旧版中位数 748.7 ms，cached 中位数 1,006.6 ms。多数分组只有一个页面，所以首次捕获会增加切组时间。
-
 ### 已知限制
 
 - 当前通过文件编辑，未提供内置可视化编辑器、实时协同、用户目录或按项目授权。Git 历史需要自行提交。素材按目录组织。外部依赖可能导致离线预览不完整。
-- 原生画布绘制属于实验性能力，请在原始 HTML 页面测试交互。已验证本机 Worker 和静态服务。生产部署、GitHub Pages、Vercel 和子路径托管均为**未验证**。
+- 原生画布绘制属于实验性能力，请在原始 HTML 页面测试交互。静态托管验证范围和限制见[部署](#14-部署)。
 
 ## 16. 故障排查
 
 | 现象 | 检查 |
 | --- | --- |
 | `npm ci` 失败 | 检查 `node -v`、`npm -v`、`package-lock.json` 和包仓库网络。若锁文件与包清单不匹配，使用同一检出版本的文件，包含开发依赖重新执行 `npm ci`。 |
-| 本地服务无法启动 | 单独运行 `npm run build` 排查构建错误。指定端口被占用时，选空闲端口，例如 `npm run dev:static -- --port 8000`，打开打印的地址。 |
+| 本地服务无法启动 | 单独运行 `npm run build` 排查构建错误。指定端口被占用时，选空闲端口，例如 `npm run dev -- --port 8000`，打开打印的地址。 |
 | 项目缺失或修改不生效 | 核对 `projects/my-app/preview/index.html` 和标识。编辑源文件，勿改 `dist/`。运行 `npm run build` 核对项目数，在 `/` 清空搜索并刷新。 |
 | 页面或资源缺失 | 直接打开 `/my-app/screens/home.html`。在网络面板查 404，核对文件名大小写与相对路径，再检查分组及 `screens.config.js` 覆盖配置。 |
 | 组件只显示文字 | 打开 `/my-app/#components`，检查 v1 两个入口均返回 200、脚本使用 `type="module"`，页面控制台无模块错误。用 HTTP 访问，勿直接打开 `file://`。 |
-| 部署后资源报 404 | 比对请求路径与 `dist/`，确认从域名根路径提供站点。修正源文件引用并重建，获授权后再部署。 |
+| 部署后资源报 404 | 比对请求路径与 `dist/`，检查挂载前缀与目录结尾斜线。修正源文件引用并重建，获授权后再部署。 |
 | `<slug> 被锁定` | 等待当前项目操作结束。那个进程已经不在时，删除空的 `.opendesignportal-<slug>.lock` 目录后重试。 |
 | 构建打印 `错误：` 并以状态 1 退出 | 设计稿引用无法解析，或同步清单中的文件缺失。信息里包含路径。 |
 | 构建警告默认页或原型 | meta 或页面配置的路径不在清单中。构建仍会完成。 |
-| Worker 返回 503 | 检查 `ASSETS` 绑定，重新构建 `dist/`，查看 Wrangler 日志中的资源错误。 |
 | 对方无法打开复制的地址 | 回环地址只在本机有效。请复制部署后的地址，或交付源文件及其相对依赖。 |
 | 画布空白 | 检查原页面地址和控制台。浏览器缺少原生支持时，门户收到 `unsupported` 后应回退到 iframe。 |
 | 画布里的页面被裁切或缺少图片 | 见 [HTML Canvas](#9-html-canvas) 的快照限制。跨域图片、`url()` 资源和 `display: none` 的内容不会被绘制。 |
-| `npm run dev` 和 `dev:static` 的端口不一致 | 它们是两套服务器。见 [本地开发](#12-本地开发)。 |
 
 ### 仅适用于可选的 OpenDesign 集成
 
@@ -928,7 +883,7 @@ Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `40
 
 用户没有明确要求时，不要部署、发布或修改远程配置。不要提交密钥、环境文件或对话记录。
 
-**速查。** 以根目录和项目规范为准。目标为 `my-app` 时使用 `projects/my-app/preview/screens/home.html`，按[创建第一个 UI 设计](#创建第一个-ui-设计)加载同一版本的两项 v1 入口。设计任务不改 `portal/`、`components/html-canvas/`、`scripts/`、`worker/`、`_template/` 或无关项目。核对 `/my-app/#screens` 和原始页面。改组件后运行 `npm run test:components`。经授权修改 Core 或集成边界后运行 `npm test` 和 `npm run build`。分别报告失败项和跳过项。
+**速查。** 以根目录和项目规范为准。目标为 `my-app` 时使用 `projects/my-app/preview/screens/home.html`，按[创建第一个 UI 设计](#创建第一个-ui-设计)加载同一版本的两项 v1 入口。设计任务不改 `portal/`、`components/html-canvas/`、`scripts/`、`_template/` 或无关项目。核对 `/my-app/#screens` 和原始页面。改组件后运行 `npm run test:components`。经授权修改 Core 或集成边界后运行 `npm test` 和 `npm run build`。分别报告失败项和跳过项。
 
 ### 编辑并验证 App
 
@@ -937,7 +892,7 @@ Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `40
 1. 首次检出后在仓库根目录运行 `npm ci`。新项目用目标标识替换 `npm run create-project -- my-app` 中的 `my-app`。已有项目可以直接编辑。
 2. 阅读 App 规范、已有的 `project.json`、对应版本的 `prd/` 和现有预览文件。查阅 `preview/index.html` 中的页面设置及 `screens.config.js` 中的页面覆盖配置。各 App 的视觉决策相互独立。
 3. 仅在目标 App 内修改任务涉及的源文件。把可运行文件放到[设计资产](#7-设计资产)中列出的目录。`preview/` 内使用相对路径。保护原始参考和历史需求。
-4. 启动 `npm run dev:static`。已有服务运行时执行 `npm run build` 并刷新浏览器。打开 `/` 和 `/<app-name>/`，验证受影响的栏目、链接和资源请求。使用 `npm run dev` 检查 Worker 路由和响应头。
+4. 启动 `npm run dev` 或复用已有开发服务。打开 `/` 和 `/<app-name>/`，验证受影响的栏目、链接和资源。用 `npm run build` 和 `npm run preview` 验证交付产物。
 5. 交付时点击页面上的 AI 按钮并复制提示词。本地接收方需要能够读取对应的 HTML 和资源。
 6. 用户要求提交时，除 Git 忽略的文件外，把当前变更全部纳入同一次提交。如有导出产物，同时提交产物和清单。
 
@@ -951,8 +906,7 @@ Worker 仅通过 `ASSETS` 绑定处理 `GET` 和 `HEAD`，其他方法返回 `40
 
 ### 需要明确同意的操作
 
-- `npm run deploy`
-- `node scripts/integrations/opendesign/publish.mjs`
+- 发布 `dist/` 或修改托管服务
 - 修改另一个 App 或 `shared/`
 - 删除 App 目录、PRD 版本，或可能仍在使用的锁
 - 强制推送，或用户没有要求的其他远程 Git 操作

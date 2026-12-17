@@ -20,7 +20,7 @@
 ## 工作边界
 
 - 设计产出只放在 `projects/{{APP_SLUG}}/`。
-- 不修改门户框架、全局样式、公共画布、脚手架或构建脚本。框架无法满足需求时说明限制和项目内可行方案。
+- Vue 和 Apple × Linear 样式只属于门户。项目组件使用原生 Web Components。不修改门户框架、全局样式、公共画布、脚手架或构建脚本。框架无法满足需求时说明限制和项目内可行方案。
 - 不把其他 App 的设计上下文带进本项目。
 - 未经明确确认，不修改其他 App，也不修改 `shared/`。
 - 优先复用 `shared/` 里已经存在的规范、组件、素材和模板。预览要使用这些文件时，复制到 `preview/assets/`。
@@ -45,7 +45,7 @@ Reuse before extending. Extend before creating.
 - 组件预览放在 `preview/components/`。`v/1/` 里的示例和页面共用 `preview/assets/components/v/1/` 的源码。样式入口是 `styles.css`，设计变量在 `tokens.css`。默认值可覆盖，产品规范以 `DESIGN.md` 为准。
 - 原型放在 `preview/prototypes/`，默认入口为该目录下的 `index.html`，需要时创建。
 - 商店与广告物料放在 `preview/marketing/` 的对应目录。
-- PRD 放在项目根目录 `prd/`。构建把它列入工作台的 PRD 栏目。HTML 在栏目里阅读，其他文档提供下载。
+- PRD 放在项目根目录 `prd/`。构建把它列入工作台的 PRD 栏目。HTML 和 Markdown 在栏目里阅读，非 HTML 文档可下载。
 
 ## PRD 版本
 
@@ -58,7 +58,7 @@ Reuse before extending. Extend before creating.
 ## 本地验证与交付
 
 - 页面使用相对路径，只引用本 App `preview/` 内的资源。不要手写工作台文件列表。
-- 在仓库根目录运行 `npm run dev:static`，从首页进入 `/{{APP_SLUG}}/`，确认入口、链接和资源。服务已启动时运行 `npm run build` 后刷新页面。
+- 在仓库根目录运行 `npm run dev`，从首页进入 `/{{APP_SLUG}}/`。保存设计后等待工作台刷新，确认入口、链接和资源。静态交付前运行 `npm run build`，用 `npm run preview` 检查。
 - 在工作台确认页面分组、标签和内容符合需求，检查资源请求和组件显示。在新窗口打开原页面或进入原型验证交互。修改组件时检查 `/{{APP_SLUG}}/#components` 和受影响的页面。
 - 检查差异，确认没有新增不必要的网络依赖、改动无关项目或带入敏感数据。交付时列出修改路径、预览入口、检查结果和未验证项。
 - 具体命令、组件引用和排障见仓库根目录 `docs.zh-CN.md` 或 `docs.md` 的第 2、7、16、17 节。

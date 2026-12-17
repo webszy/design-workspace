@@ -42,13 +42,13 @@ These principles guide future decisions. See [Current State](#current-state) for
 
 | Area | Status | Scope and limits |
 | --- | --- | --- |
-| Local workspace | Available | Create multiple projects from a local template. Edit source files, rebuild and refresh to preview grouped screens and HTML prototypes. |
-| Requirements and design guidelines | Available | Keep versioned requirements alongside screens. Read HTML briefs in the portal and maintain design rules in project files. |
+| Local workspace | Available | Create projects from a template and save source changes to refresh the development preview. |
+| Requirements and design guidelines | Available | Keep versioned requirements alongside screens. Read HTML and Markdown briefs in the portal and maintain design rules in project files. |
 | Native Web Components | Available | Reuse versioned icons, buttons, dialogs and tab bars across pages. Component previews run the same code. |
 | Design history and assistance | Available | Use Git directly for version history. Optionally copy a screen prompt with file paths for a local agent. |
 | Third-party integration | Available | An optional OpenDesign adapter provides binding and export scripts. It is off by default and requires separate setup. |
 | HTML Canvas Viewer | Experimental | Pan and zoom across snapshots with native HTML-in-Canvas. Browsers without the API use individual frames. Test interactions in the original page or prototype. |
-| Build and sharing | Available | Build a static site, self-host with Cloudflare Workers and share direct screen links. |
+| Build and sharing | Available | Build a static site, host `dist/` on a static server of your choice and share direct screen links. |
 
 **Before sharing**, check the entire build. It can include previews, assets and requirements from every project. Anyone who can reach the site can view the entire build. Use your hosting environment to restrict access. See the [technical documentation](docs.md) for setup, limitations and deployment checks.
 
@@ -68,19 +68,18 @@ These principles guide future decisions. See [Current State](#current-state) for
 
 | Area | Status | Direction |
 | --- | --- | --- |
-| Portal framework | Planned | Move the portal’s HTML, CSS and JavaScript modules toward Vue 3, Vite and TypeScript. Improve modularity and maintenance, simplify development and builds, and limit dependencies, bundle size and host-specific code. Design projects will remain free to choose their own stack. |
+| Portal framework | Available | **Vue 3 + Vite + TypeScript + Native Web Components + Independent HTML Canvas Engine**. The Vue portal uses a full-height sidebar and an Apple × Linear interface. Project styles, native components and the canvas engine remain independent. |
 | Native Web Components | Planned | Expand reusable project components while keeping them independent of the portal framework, AI tools and any one visual style. |
 | HTML Canvas Viewer | Planned | Improve multi-screen layouts, loading, pan and zoom, and responsiveness with many artboards. |
 | Viewer integration | Exploring | Evaluate how visual edits might fit into the viewer. Technical needs will guide any further component split. There is no commitment to rewrite the viewer in Vue. |
-| Build and deployment | Planned | Improve portability across static and serverless hosts while preserving existing deployment paths. |
+| Static Hosting & Deployment Portability | Planned | Verify paths, MIME types, response headers and downloads across static hosts. Consider server-side features only for explicit product needs. |
 
 ### Deployment coverage
 
 | Environment | Status | Verification |
 | --- | --- | --- |
-| Static web server | Available | The generated site has been served and tested locally over HTTP. Hosting under a subpath remains unverified. |
-| Cloudflare Workers | Available | The Worker and deployment command exist. Local Worker behavior has been tested. Production deployment remains unverified. |
-| Cloudflare Pages, GitHub Pages, Vercel and other static or serverless hosts | Exploring | Compatibility and any required host-specific changes remain unverified. |
+| Static web server | Available | Local HTTP tests cover the domain root and a subpath using Python’s static server. |
+| Cloudflare Pages, GitHub Pages, Vercel and other static hosts | Exploring | Compatibility and any required host-specific changes remain unverified. |
 
 **Engineering quality** applies throughout. Keep module boundaries clear, review dependencies, monitor local performance and build size, and test browser behavior and accessibility. Use automated checks to protect template compatibility, existing designs and the portability of source files.
 
@@ -148,13 +147,13 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 
 | 领域 | 状态 | 能力与限制 |
 | --- | --- | --- |
-| 本地工作台 | Available | 从本地模板创建多个项目。编辑源文件、重新构建并刷新后，可按组查看页面，体验 HTML 交互原型。 |
+| 本地工作台 | Available | 使用本地模板创建项目，保存源文件后开发预览自动更新。 |
 | 产品需求与设计规范 | Available | 在同一项目中维护各版本的需求文档和设计规范。门户可直接展示 HTML 需求文档。 |
 | 原生 Web Components | Available | 跨页面复用有版本管理的图标、按钮、对话框和底部导航。组件预览使用同一份实现。 |
 | 设计历史与辅助工具 | Available | 直接用 Git 管理版本。需要时可复制带有文件路径的页面提示词，交给本地 Agent。 |
 | 第三方集成 | Available | 可选的 OpenDesign 适配器提供绑定和导出脚本，默认关闭，使用前需单独配置。 |
 | HTML Canvas Viewer | Experimental | 通过原生 HTML-in-Canvas 平移和缩放多张页面快照。缺少该接口时改用独立内嵌页面。实际交互请在原页面或原型中测试。 |
-| 构建与分享 | Available | 在本地生成静态站点，按需通过 Cloudflare Workers 自主部署并分享页面直链。 |
+| 构建与分享 | Available | 在本地生成静态站点，按需将 `dist/` 交给自选的静态托管服务并分享页面直链。 |
 
 **分享前请检查完整构建产物。** 其中可能包含所有项目的预览、资源和需求文档。能访问站点的人可以查看整个构建产物。需要限制访问时，请在托管环境中配置。环境准备、使用限制和部署检查见[中文技术文档](docs.zh-CN.md)。
 
@@ -174,19 +173,18 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 
 | 领域 | 状态 | 发展方向 |
 | --- | --- | --- |
-| Portal Framework | Planned | 门户当前采用 HTML、CSS 和 JavaScript 模块，计划向 Vue 3、Vite 和 TypeScript 演进。改善模块划分和可维护性，简化开发与构建，控制依赖和产物体积，减少对特定托管环境的依赖。用户设计项目仍可自由选择技术栈。 |
+| Portal Framework | Available | **Vue 3 + Vite + TypeScript + Native Web Components + Independent HTML Canvas Engine**。Vue 门户采用左侧通栏导航。Apple × Linear 只用于门户，项目样式、原生组件和画布引擎保持独立。 |
 | 原生 Web Components | Planned | 扩展项目级可复用组件，保持组件独立于门户框架、AI 工具和特定视觉风格。 |
 | HTML Canvas Viewer | Planned | 优化多页面布局、加载、平移和缩放体验，改善大量画板下的响应速度。 |
 | 画布集成 | Exploring | 评估可视化编辑如何与画布配合。是否进一步拆分组件取决于实际技术需求，目前不承诺用 Vue 重写画布。 |
-| 构建与部署 | Planned | 保留现有部署路径，提高在不同静态托管和 Serverless 环境之间的可移植性。 |
+| 静态托管与部署可移植性 | Planned | 逐步验证不同静态托管环境下的路径、MIME 类型、响应头与下载行为。仅在产品需求明确时评估服务端能力。 |
 
 ### 部署环境与验证范围
 
 | 环境 | 状态 | 验证情况 |
 | --- | --- | --- |
-| 静态 Web 服务器 | Available | 已通过本地 HTTP 服务验证生成的站点。子路径托管尚未验证。 |
-| Cloudflare Workers | Available | 已有 Worker 实现和部署命令，已验证本地 Worker 行为。生产部署尚未验证。 |
-| Cloudflare Pages、GitHub Pages、Vercel 及其他静态或 Serverless 环境 | Exploring | 兼容性及所需的平台适配尚未验证。 |
+| 静态 Web 服务器 | Available | 已用本地 Python 静态服务器验证根路径和子路径。 |
+| Cloudflare Pages、GitHub Pages、Vercel 及其他静态托管服务 | Exploring | 兼容性及所需的平台适配尚未验证。 |
 
 **工程质量**贯穿各项工作。保持清晰的模块边界，审查依赖，关注本地性能和构建体积，检查浏览器兼容性与可访问性。通过自动化测试保护模板兼容性、已有设计项目和源文件的可移植性。
 

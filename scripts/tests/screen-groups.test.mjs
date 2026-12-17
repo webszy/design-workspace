@@ -4,15 +4,15 @@ import { buildCatalog, storePoster } from "../catalog.mjs";
 
 test("page config and HTML metadata take priority over directories and filename versions", () => {
   const files = [
-    "screens/walk/page_v10.html", "screens/walk/page_v2.html",
-    "screens/walk/theme/page_v3.html", "screens/walk/page_v1.html", "screens/other/settings.html",
+    "screens/studio/page_v10.html", "screens/studio/page_v2.html",
+    "screens/studio/theme/page_v3.html", "screens/studio/page_v1.html", "screens/other/settings.html",
   ];
   const records = files.map(file => ({ file, name: file }));
   records[3].page = { section: "首页" };
   records[4].page = { section: "from HTML" };
   const catalog = buildCatalog(records, "", { screens: [{ file: files[4], group: "首页" }] });
   assert.deepEqual(catalog.screenGroups.map(g => [g.id, g.files]), [
-    ["首页", [files[4], files[3]]], ["walk", [files[1], files[2], files[0]]],
+    ["首页", [files[4], files[3]]], ["studio", [files[1], files[2], files[0]]],
   ]);
 });
 
@@ -42,9 +42,9 @@ test("similarly named standalone files, folders and explicitly named groups have
 
 test("a flat version family can span HTML extensions and a matching explicit group", () => {
   const items = [
-    { file: "screens/walk_v10.htm", group: "walk" },
-    { file: "screens/walk_v2.html" },
-    { file: "screens/walk.htm" },
+    { file: "screens/studio_v10.htm", group: "studio" },
+    { file: "screens/studio_v2.html" },
+    { file: "screens/studio.htm" },
   ];
   const records = items.map(({ file }) => ({ file, name: file }));
   const { screenGroups } = buildCatalog(records, "", { screens: items });

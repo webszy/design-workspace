@@ -7,9 +7,9 @@
   "scripts": {
     "create-project": "node scripts/create-project.mjs",
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/build.mjs && wrangler dev --local --ip 127.0.0.1 --no-infer-origin-from-routes",
-    "dev:static": "node scripts/build.mjs && node scripts/dev.mjs",
-    "deploy": "node scripts/build.mjs --deploy",
+    "dev": "node scripts/develop.mjs",
+    "dev:static": "npm run dev --",
+    "preview": "node scripts/dev.mjs",
     "test": "node --test scripts/tests/*.test.mjs",
     "test:components": "node --test scripts/tests/native-components.browser.mjs",
     "test:canvas": "node components/html-canvas/tests/run-all.mjs",
@@ -22,12 +22,22 @@
     "benchmark:canvas:report": "node components/html-canvas/benchmark/summarize-regression.mjs",
     "test:canvas:acceptance": "node components/html-canvas/tests/run-acceptance.mjs",
     "benchmark:canvas:stress": "node components/html-canvas/benchmark/review.mjs --stress",
-    "test:canvas:virtualization": "node components/html-canvas/tests/virtualization-smoke.mjs"
+    "test:canvas:virtualization": "node components/html-canvas/tests/virtualization-smoke.mjs",
+    "typecheck": "vue-tsc --noEmit",
+    "test:dev": "node --test scripts/tests/development.browser.mjs"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.1",
+    "marked": "18.4.2",
     "parse5": "^7.3.0",
     "playwright-core": "1.61.1",
     "serve-static": "^2.2.1",
-    "wrangler": "^4"
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vue": "3.5.47",
+    "vue-tsc": "3.4.2"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

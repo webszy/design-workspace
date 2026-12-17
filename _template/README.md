@@ -4,7 +4,7 @@
 
 ## 开始使用
 
-1. 在仓库根目录运行 `npm run dev:static`。尚未安装依赖时，先按[快速开始](/docs.zh-CN.md#2-快速开始)完成安装。若服务已经运行，在另一个终端的仓库根目录执行 `npm run build` 并刷新浏览器。
+1. 先按[快速开始](/docs.zh-CN.md#2-快速开始)安装依赖，运行 `npm run dev`。左侧通栏可查找项目、切换栏目。保存设计后工作台自动刷新。要检查静态交付，先运行 `npm run build`，再运行 `npm run preview`。
 2. 打开终端打印的本机地址，从首页选择 **{{APP_TITLE}}**，也可以直接访问该站点的 `/{{APP_SLUG}}/`。
 3. 新项目的页面列表起初为空。先打开 `/{{APP_SLUG}}/#components`，试用已有的按钮、图标、对话框和标签栏。
 
@@ -16,7 +16,7 @@
 | `DESIGN.md` | 本 App 的设计规范，不参与部署 |
 | `AGENTS.md` | 本 App 的 Agent 约束，不参与部署 |
 | `references/` | 原始参考素材，只读，不参与部署 |
-| `prd/` | PRD 文档。正式版本放在 `v1.0/` 这类子目录，可选 `version.json`。HTML 在工作台内阅读，其他文件可下载。未使用版本目录的文件仍作为 Legacy 展示 |
+| `prd/` | PRD 文档。正式版本放在 `v1.0/` 这类子目录，可选 `version.json`。HTML 和 Markdown 在工作台内阅读，非 HTML 文档可下载。未使用版本目录的文件仍作为 Legacy 展示 |
 | `preview/index.html` | 工作台标题和可选页面配置，构建时自动发现页面 |
 | `preview/screens/` | 可运行的 UI 页面 |
 | `preview/assets/components/v/1/` | 本项目独立维护的 Icon、Button、Dialog、TabBar 源码、设计变量和使用说明 |
@@ -27,7 +27,7 @@
 | `preview/marketing/google-play/` | Google Play 物料 |
 | `preview/marketing/ads/` | 广告物料 |
 
-门户卡片主标题是 `project.json` 的 `name`，下面是 `slug`。`desc` 用于搜索，卡片不显示。预览地址使用 `slug`。图标使用 `preview/assets/icon.svg` 或同目录下的 `icon.png`、`icon.webp`、`icon.jpg`、`icon.jpeg`、`app-icon.svg`、`app-icon.png`。
+门户卡片主标题是 `project.json` 的 `name`，同时显示 `slug` 和简介 `desc`。三者均可搜索。预览地址使用 `slug`。可选封面放在 `preview/assets/cover.webp`。图标使用 `preview/assets/icon.svg` 或同目录下的 `icon.png`、`icon.webp`、`icon.jpg`、`icon.jpeg`、`app-icon.svg`、`app-icon.png`。
 
 ## 设计第一个页面
 
@@ -45,7 +45,9 @@
 
 ## 预览与迭代
 
-保存后在仓库根目录运行 `npm run build`，刷新 `/{{APP_SLUG}}/#screens`。在新窗口打开原页面检查交互。要比较两种布局，可在同一目录保留 `home.html` 和 `home_v2.html`，重新构建后查看同组页面。若项目后来有了 `preview/synced/`，请保留只读导出物，在源文件中修改设计。
+开发服务运行期间，保存后查看 `/{{APP_SLUG}}/#screens`。打开原页面检查交互。可在同一目录保留 `home.html` 和 `home_v2.html` 比较同组设计。若项目已有 `preview/synced/`，请保留只读导出物，在源文件中修改设计。
+
+工作台架构为 **Vue 3 + Vite + TypeScript + Native Web Components + Independent HTML Canvas Engine**。Apple × Linear 只用于门户。本项目不需要安装 Vue，使用自己的设计规范。
 
 ## 分享
 

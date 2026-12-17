@@ -10,14 +10,14 @@ const source = fileURLToPath(new URL('../../', import.meta.url));
 // Build from local source files. No user projects, credentials, generated data
 // or integration modules are copied into this temporary workspace.
 export async function buildPortalFixture(root, slug) {
-  for (const file of ['package.json', 'wrangler.jsonc', '_template', 'portal', 'scripts', 'worker', 'components/html-canvas']) {
+  for (const file of ['package.json', 'vite.config.ts', 'tsconfig.json', '_template', 'portal', 'scripts', 'components/html-canvas']) {
     await cp(join(source, file), join(root, file), {
       recursive: true,
-      filter: path => !['integrations', 'tests', 'examples', 'benchmark', '.generated'].includes(basename(path)),
+      filter: path => !['node_modules', 'integrations', 'tests', 'examples', 'benchmark'].includes(basename(path)),
     });
   }
   await mkdir(join(root, 'node_modules'));
-  for (const pkg of ['parse5', 'serve-static']) {
+  for (const pkg of ['parse5', 'serve-static', 'vue', 'vite', '@vitejs', 'marked']) {
     await symlink(resolve(source, 'node_modules', pkg), join(root, 'node_modules', pkg), 'junction');
   }
   const run = (name, ...args) => execFileSync(process.execPath, [`scripts/${name}.mjs`, ...args], {
@@ -55,14 +55,22 @@ export async function buildPortalFixture(root, slug) {
 }
 
 export async function withStaticPreview(root, visit) {
-  const server = spawn(process.execPath, ['scripts/dev.mjs', '--port', '0'], {
+  return withServer(root, 'dev', visit);
+}
+
+export async function withServer(root, script, visit) {
+  const server = spawn(process.execPath, [`scripts/${script}.mjs`, '--port', '0'], {
     cwd: root, stdio: ['ignore', 'pipe', 'inherit'],
   });
   const closed = once(server, 'close');
   try {
     for await (const line of createInterface({input: server.stdout})) {
       const url = line.match(/http:\/\/127\.0\.0\.1:\d+\//);
-      if (url) return await visit(url[0]);
+      if (url) {
+        // Keep draining dev rebuild output until the test shuts the server down.
+        server.stdout.resume();
+        return await visit(url[0]);
+      }
     }
     throw new Error('Local preview exited before serving the test project');
   } finally {

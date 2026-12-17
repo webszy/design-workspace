@@ -36,9 +36,9 @@ So I started building **Design Workspace**.
 
 **Project home** · Search your projects and open a preview.
 
-![Design Workspace project search and the Demo · Daylist card](homePage.png)
+![Project search and the Daylist card in the full-height workspace](homePage.png)
 
-**Screens** · Compare several UI designs side by side.
+**UI Designs** · Compare screens side by side.
 
 ![Daylist screens side by side in the Design Workspace canvas](portal.png)
 
@@ -62,10 +62,10 @@ Choose the tools you like. You can work entirely on your computer, independent o
 
 | Status | What you can expect |
 | --- | --- |
-| **Available** | Create multiple projects from a local template. Edit UI files in your editor, rebuild, and preview grouped screens and interactive prototypes in the browser. |
+| **Available** | Create projects from the local template, edit files and see grouped screens and interactive prototypes update in the browser. |
 | **Available** | Keep design guidelines and versioned product requirements alongside your screens. Preview and reuse components such as buttons and dialogs across pages. |
 | **Available** | Track source changes with Git. For optional AI assistance, copy a screen-specific prompt with the relevant file paths. |
-| **Available** | Build a static site locally, self-host it with Cloudflare Workers, and copy direct links to individual screens. |
+| **Available** | Build a static site locally, host `dist/` on a static server of your choice, and copy direct links to individual screens. |
 | **Experimental** | The HTML Canvas Viewer uses native HTML-in-Canvas to pan and zoom across screens. When the browser lacks that API, the workspace displays screens in individual frames. |
 | **Planned** | Lightweight visual editing in the workspace and more hosting options. See the [roadmap](#roadmap). |
 
@@ -80,7 +80,7 @@ Choose the tools you like. You can work entirely on your computer, independent o
 
 3. Create a project and record its requirements and design guidelines.
 4. Edit a screen in your project. Try a second layout in a separate file.
-5. Rebuild and refresh the preview to compare the layouts. Refine the design and repeat.
+5. Save both files and compare the layouts in the workspace. Refine the design and repeat.
 6. Save milestones in Git if you want a version history.
 
 **Share**
@@ -94,19 +94,29 @@ You can complete the entire design process locally. Deployment and sharing are o
 ```bash
 git clone https://github.com/webszy/design-workspace.git
 cd design-workspace
+npm ci
+npm run dev
 ```
 
-Follow the [Quick Start](docs.md#2-quick-start) to open your first local preview. Try changing the example timer from `25:00` to `15:00`, then rebuild and refresh to see the change.
+Use Node.js 24 and npm. Open the printed loopback URL. The sidebar searches projects. Choose a project to read requirements, compare designs, inspect components or try a prototype. Save your changes to refresh the development preview.
+
+Run `npm run typecheck` and `npm run build`, then `npm run preview` to inspect the resulting `dist/`. You can host those files on a static HTTP server of your choice. The workspace has no built-in access control. Check every project and requirement before sharing.
+
+**Vue 3 + Vite + TypeScript + Native Web Components + Independent HTML Canvas Engine**
+
+Vue powers the portal and its full-height sidebar. The Apple × Linear styling applies only to the workspace. Design files keep their own HTML, CSS, JavaScript and native components. No Cloudflare Worker is required.
+
+Follow the [Quick Start](docs.md#2-quick-start) and try changing the timer from `25:00` to `15:00`. Save and check the result.
 
 ## Roadmap
 
 These are directions we’re exploring, with no fixed delivery dates.
 
 - Make the standalone workspace easier to set up and the first screen easier to create.
-- Evolve the portal framework toward Vue 3, Vite, and TypeScript.
+- Improve navigation, accessibility and performance in the Vue workspace.
 - Expand the Web Components library and improve the HTML Canvas Viewer.
 - Explore lightweight visual editing and better ways to organize design assets.
-- Support more static hosting and serverless deployment environments.
+- Verify that static builds work across more hosting environments.
 
 [Read the full product and technical roadmap](ROADMAP.md#project-status)
 
