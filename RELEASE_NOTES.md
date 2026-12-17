@@ -39,10 +39,10 @@ npm ci
 npm run dev
 ```
 
-To use this exact preview once its tag is available, start with a separate clone.
+To use this exact preview, clone the release tag in a separate directory.
 
 ```sh
-git clone --branch v0.1.0-preview.1 https://github.com/webszy/design-workspace.git design-workspace-preview
+git clone --branch release-0.1.0-preview.1 https://github.com/webszy/design-workspace.git design-workspace-preview
 cd design-workspace-preview
 npm ci
 npm run dev
@@ -106,10 +106,10 @@ npm ci
 npm run dev
 ```
 
-如需固定使用本次预览版本，待标签可用后单独克隆一份。
+如需固定使用本次预览版本，请将发布标签克隆到单独的目录。
 
 ```sh
-git clone --branch v0.1.0-preview.1 https://github.com/webszy/design-workspace.git design-workspace-preview
+git clone --branch release-0.1.0-preview.1 https://github.com/webszy/design-workspace.git design-workspace-preview
 cd design-workspace-preview
 npm ci
 npm run dev
