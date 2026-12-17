@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Workspace · Early Preview</title>
+<!-- Capture the viewport at 1×, using 1280 × 640, 1600 × 900 or 1200 × 1200. -->
+<style>
+  html { background: white; }
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4.5vw 0 5.5vw;
+    position: relative;
+    isolation: isolate;
+    color: #171922;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 57% 112% at 67% 103%, #c4cafa 0%, transparent 80%),
+      radial-gradient(ellipse 57% 104% at 103% 0%, #d6e5ff 0%, transparent 85%),
+      linear-gradient(115deg, #fff, #f5f6fb 53%, #e9ecff);
+  }
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, #4a549734 .075vw, transparent .09vw) 0 0 / 1.45vw 1.45vw;
+    mask-image: linear-gradient(110deg, transparent 30%, black 73%);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 1.45vw;
+    color: #515769;
+    font-size: 1.33vw;
+    font-weight: 550;
+    letter-spacing: -.005em;
+  }
+  header img {
+    width: 4.7vw;
+    border-radius: 23%;
+    box-shadow: 0 0 0 1px #1f254312, 0 .28vw .8vw #1f254311;
+  }
+  header span {
+    display: flex;
+    align-items: center;
+    gap: .62vw;
+  }
+  header span::before {
+    content: "";
+    width: .55vw;
+    height: .55vw;
+    background: #bc7a13;
+    border-radius: 50%;
+  }
+  h1 {
+    margin: 2.1vw 0 1.8vw -.045em;
+    max-width: 31vw;
+    font-size: 5.9vw;
+    letter-spacing: -.025em;
+    font-weight: 660;
+    line-height: 1.02;
+  }
+  p { margin: 0; }
+  .motto {
+    color: #4854ba;
+    font-size: 2.35vw;
+    letter-spacing: -.011em;
+    font-weight: 590;
+  }
+  .description {
+    margin-top: 1.1vw;
+    max-width: 26vw;
+    color: #525969;
+    font-size: 1.65vw;
+    line-height: 1.42;
+    text-wrap: balance;
+  }
+  .description span { white-space: nowrap; }
+  figure {
+    margin: 0;
+    padding: .48vw;
+    background: #ffffff87;
+    border-radius: 1.32vw;
+    box-shadow: 0 0 0 1px #ffffffed, 0 .45vw 1vw #30375c11, 0 2vw 5vw -1vw #252c6c40;
+  }
+  figure img {
+    display: block;
+    width: 56.25vw;
+    border-radius: .9vw;
+    box-shadow: 0 0 0 1px #151e460f;
+  }
+  @media (max-aspect-ratio: 4/3) {
+    body {
+      flex-direction: column;
+      justify-content: center;
+      padding: 0;
+      gap: 5.5vw;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 83% 55% at 35% 90%, #c6ccfa 0%, transparent 90%),
+        linear-gradient(160deg, white, #f5f6fb 40%, #d6e5ff);
+    }
+    body::before { mask-image: linear-gradient(transparent 25%, black 80%); }
+    header { justify-content: center; font-size: 1.66vw; }
+    header img { width: 5.3vw; }
+    h1 { max-width: none; margin: 2.2vw 0 1.6vw; font-size: 7.5vw; }
+    .motto { font-size: 3.5vw; }
+    .description { max-width: none; font-size: 2vw; }
+    figure { padding: .68vw; border-radius: 1.9vw; }
+    figure img { width: 86vw; border-radius: 1.3vw; }
+  }
+</style>
+<main>
+  <header>
+    <img src="../portal/assets/app-icon-512.png" alt="">
+    <span>Early Preview</span>
+  </header>
+  <h1>Design Workspace</h1>
+  <p class="motto">Clone. Design. Share.</p>
+  <p class="description">Your own open-source, <span>local-first UI design workspace.</span></p>
+</main>
+<figure>
+  <img src="../portal.png" alt="Daylist’s Today, Task Detail and Add Task screens in the Design Workspace canvas">
+</figure>
+</html>

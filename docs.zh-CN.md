@@ -798,9 +798,11 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 
 门户和工作台页面保留 robots 与 referrer 元数据。`dist/robots.txt` 对所有爬虫声明禁止抓取。子路径托管时，请与域名管理者核对根目录 `/robots.txt` 中对应路径的规则。爬虫指令和 `noindex` 均不能限制访问。
 
-**本地验证。** 使用 Python `http.server` 在 `/` 和 `/design-workspace/` 提供独立构建副本。带扩展名的 HTML 直链可用，省略页面扩展名返回 `404`，POST 返回 `501`。没有附件、缓存和索引响应头时，工作台仍可下载文档。GitHub Pages、Vercel、Cloudflare Pages、Nginx 等生产托管环境尚未验证。
+**本地验证。** 使用 Python `http.server` 在 `/` 和 `/design-workspace/` 提供独立构建副本。带扩展名的 HTML 直链可用，省略页面扩展名返回 `404`，POST 返回 `501`。没有附件、缓存和索引响应头时，工作台仍可下载文档。Vercel、Cloudflare Pages、Nginx 等生产托管环境尚未验证。
 
 ### 可选的 GitHub Pages 演示
+
+[Daylist 演示](https://webszy.github.io/design-workspace/)位于 `/design-workspace/` 子路径，无需登录。在 Chrome 159 中已验证画布、页面直链、需求文档、组件和交互清单。线上 60 个文件的校验值均与审核清单一致。
 
 [Pages 手动工作流](.github/workflows/pages.yml)仅用于 `webszy/design-workspace` 仓库的 Daylist 公开演示。本地开发和其他静态托管环境均不依赖它。拉取请求和推送不会触发部署。
 

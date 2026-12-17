@@ -1,6 +1,6 @@
 # <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> Design Workspace
 
-**English** · [简体中文](README.zh-CN.md) · [Documentation](docs.md) · [MIT License](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · **[Live Demo](https://webszy.github.io/design-workspace/)** · [Documentation](docs.md) · [MIT License](LICENSE)
 
 **Clone. Design. Share.**
 
@@ -41,6 +41,8 @@ So I started building **Design Workspace**.
 **UI Designs** · Compare screens side by side.
 
 ![Daylist screens side by side in the Design Workspace canvas](portal.png)
+
+**More screenshots** · [Requirements](assets/screenshots/daylist-requirements.png) · [Components](assets/screenshots/daylist-components.png) · [Prototype](assets/screenshots/daylist-prototype.png) · [Dark mode](assets/screenshots/daylist-dark.png)
 
 ## Vision
 

@@ -79,7 +79,8 @@ These principles guide future decisions. See [Current State](#current-state) for
 | Environment | Status | Verification |
 | --- | --- | --- |
 | Static web server | Available | Local HTTP tests cover the domain root and a subpath using Python’s static server. |
-| Cloudflare Pages, GitHub Pages, Vercel and other static hosts | Exploring | Compatibility and any required host-specific changes remain unverified. |
+| GitHub Pages | Available | The [Daylist demo](https://webszy.github.io/design-workspace/) works without sign-in under `/design-workspace/`. The manual workflow publishes only this reviewed demo. |
+| Cloudflare Pages, Vercel and other static hosts | Exploring | Compatibility and any required host-specific changes remain unverified. |
 
 **Engineering quality** applies throughout. Keep module boundaries clear, review dependencies, monitor local performance and build size, and test browser behavior and accessibility. Use automated checks to protect template compatibility, existing designs and the portability of source files.
 
@@ -148,7 +149,7 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 | 领域 | 状态 | 能力与限制 |
 | --- | --- | --- |
 | 本地工作台 | Available | 使用本地模板创建项目，保存源文件后开发预览自动更新。 |
-| 产品需求与设计规范 | Available | 在同一项目中维护各版本的需求文档和设计规范。门户可直接展示 HTML 需求文档。 |
+| 产品需求与设计规范 | Available | 在同一项目中维护各版本的需求文档和设计规范。门户可直接展示 HTML 和 Markdown 需求文档。 |
 | 原生 Web Components | Available | 跨页面复用有版本管理的图标、按钮、对话框和底部导航。组件预览使用同一份实现。 |
 | 设计历史与辅助工具 | Available | 直接用 Git 管理版本。需要时可复制带有文件路径的页面提示词，交给本地 Agent。 |
 | 第三方集成 | Available | 可选的 OpenDesign 适配器提供绑定和导出脚本，默认关闭，使用前需单独配置。 |
@@ -184,7 +185,8 @@ Share experiences, design examples, suggestions, bug reports or deployment notes
 | 环境 | 状态 | 验证情况 |
 | --- | --- | --- |
 | 静态 Web 服务器 | Available | 已用本地 Python 静态服务器验证根路径和子路径。 |
-| Cloudflare Pages、GitHub Pages、Vercel 及其他静态托管服务 | Exploring | 兼容性及所需的平台适配尚未验证。 |
+| GitHub Pages | Available | [Daylist 演示](https://webszy.github.io/design-workspace/)已在 `/design-workspace/` 子路径通过匿名访问验证。手动工作流只发布这一经审核的示例。 |
+| Cloudflare Pages、Vercel 及其他静态托管服务 | Exploring | 兼容性及所需的平台适配尚未验证。 |
 
 **工程质量**贯穿各项工作。保持清晰的模块边界，审查依赖，关注本地性能和构建体积，检查浏览器兼容性与可访问性。通过自动化测试保护模板兼容性、已有设计项目和源文件的可移植性。
 

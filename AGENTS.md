@@ -70,6 +70,13 @@
 
 项目规则可以细化全局要求，不能放宽安全、授权和框架边界。执行细节查对应语言的技术文档，不在规则文件重复维护完整手册。
 
+## Design Workspace 宣传素材
+
+- 双语 README 共用根目录的 `homePage.png`（项目首页）和 `portal.png`（Daylist 多画板与完整侧栏）。补充的真实工作台截图放在 `assets/screenshots/`，各渠道直接复用。
+- `assets/launch-template.html` 是宣传图排版母版。GitHub Social Preview 使用 `assets/github/social-preview.png`（1280 × 640）。社交媒体使用 `assets/social/landscape.png`（1600 × 900）、`assets/social/square.png`（1200 × 1200）和 `assets/social/daylist-demo.mp4`。
+- 只从公开 Demo 或与已审核构建一致的本地静态站点采集，检查画面无私人项目、本机路径和浏览器工具。临时截图、录制源文件和试排结果放在仓库外的系统临时目录。
+- 以上素材用于工作台宣传，独立于各 App 的 `preview/marketing/` 和站点构建产物 `dist/`。上传封面、修改仓库设置和对外发布均需单独授权。
+
 ## A 模式工作流
 
 1. 确认用户目标、项目标识和目录，阅读本文件。新项目按下方「文件保护」建项，已有项目直接使用。

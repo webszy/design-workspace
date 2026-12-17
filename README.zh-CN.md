@@ -1,6 +1,6 @@
 # <img src="portal/assets/app-icon-512.png" width="36" height="36" alt=""> Design Workspace
 
-[English](README.md) · **简体中文** · [技术文档](docs.zh-CN.md) · [MIT 许可证](LICENSE)
+[English](README.md) · **简体中文** · **[在线演示](https://webszy.github.io/design-workspace/)** · [技术文档](docs.zh-CN.md) · [MIT 许可证](LICENSE)
 
 **Clone. Design. Share.**
 
@@ -41,6 +41,8 @@ AI 改变了这一切。我第一次不用再等别人出图，也不用勉强�
 **界面设计** · 在同一画布上对比多张设计稿。
 
 ![Design Workspace 画布并排展示 Daylist 的移动端界面](portal.png)
+
+**更多截图** · [需求文档](assets/screenshots/daylist-requirements.png) · [组件](assets/screenshots/daylist-components.png) · [交互原型](assets/screenshots/daylist-prototype.png) · [深色模式](assets/screenshots/daylist-dark.png)
 
 ## 产品愿景
 

@@ -798,9 +798,11 @@ With explicit authorization, publish only the contents of `dist/` to a static HT
 
 The portal and viewer include robots and referrer metadata. `dist/robots.txt` disallows crawling for all agents. For subpath hosting, coordinate that path’s rule in the domain’s root `/robots.txt`. Neither crawler instructions nor `noindex` restrict access.
 
-**Local verification.** Python’s `http.server` served copies of the build at `/` and `/design-workspace/`. Explicit HTML links worked. Extensionless screen URLs returned `404`, POST returned `501`, and attachment, cache and indexing headers were absent. The viewer still downloaded documents. Production hosting on GitHub Pages, Vercel, Cloudflare Pages, Nginx and other services remains unverified.
+**Local verification.** Python’s `http.server` served copies of the build at `/` and `/design-workspace/`. Explicit HTML links worked. Extensionless screen URLs returned `404`, POST returned `501`, and attachment, cache and indexing headers were absent. The viewer still downloaded documents. Production hosting on Vercel, Cloudflare Pages, Nginx and other services remains unverified.
 
 ### Optional GitHub Pages demo
+
+The [Daylist demo](https://webszy.github.io/design-workspace/) runs under `/design-workspace/` without sign-in. In Chrome 159, we verified the canvas, direct screen links, requirements, components and interactive checklist. All 60 deployed files matched the reviewed checksums.
 
 The [manual Pages workflow](.github/workflows/pages.yml) is scoped to the public Daylist demo in `webszy/design-workspace`. Local development and other static hosts do not use it. Pull requests and pushes do not deploy.
 
