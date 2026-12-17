@@ -35,7 +35,7 @@ jobs:
             exit 1
           }
           repo="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$repo/commits/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/commits/refs/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
           test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || {
             echo "::error::Tag the current reviewed main commit"
             exit 1
@@ -105,6 +105,6 @@ jobs:
           fi
 
           test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          test "$(gh api "$repo/commits/tags/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/commits/refs/tags/$tag" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$title" "${args[@]}" --prerelease --latest=false
