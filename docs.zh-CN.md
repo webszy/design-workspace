@@ -800,6 +800,21 @@ Design Workspace 目前不提供内置身份验证或访问控制。本地启动
 
 **本地验证。** 使用 Python `http.server` 在 `/` 和 `/design-workspace/` 提供独立构建副本。带扩展名的 HTML 直链可用，省略页面扩展名返回 `404`，POST 返回 `501`。没有附件、缓存和索引响应头时，工作台仍可下载文档。GitHub Pages、Vercel、Cloudflare Pages、Nginx 等生产托管环境尚未验证。
 
+### 可选的 GitHub Pages 演示
+
+[Pages 手动工作流](.github/workflows/pages.yml)仅用于 `webszy/design-workspace` 仓库的 Daylist 公开演示。本地开发和其他静态托管环境均不依赖它。拉取请求和推送不会触发部署。
+
+1. 核对公开仓库及其历史。使用经审核的 `main` 提交的干净副本，确保项目目录下只有 `projects/demo/`。在 Node.js 24 下依次运行 `npm ci`、`npm run typecheck` 和 `npm run build`。检查 `dist/` 下的全部文件，包括 PRD、未列入导航的文件和打包资源。不得公开私人资料或凭证。
+2. 对照[经审核的文件清单](.github/pages.sha256)检查全部产物。在提供 `sha256sum` 的 macOS 或 Linux 环境中，从仓库根目录执行下方命令。发现差异时会阻止发布。先核查新增路径和内容变化，再通过代码评审更新清单。禁止在 CI 中自动刷新清单。
+
+   ```sh
+   find dist -type f -exec sha256sum {} + | LC_ALL=C sort -k2 | diff -u .github/pages.sha256 -
+   ```
+
+3. 保持 Vite 的相对基路径 `./`。用普通静态服务器将产物副本挂载到 `/design-workspace/`，验证首页、`demo/`、HTML 分享直链及刷新。独立文档的素材和站点图标使用相对路径。
+4. 获得部署授权后，在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。确认 `main` 上对应提交的 **Workspace CI** 推送检查成功。在 **Actions → Daylist on GitHub Pages → Run workflow** 选择 `main`，填写完整的 40 位提交 SHA。发现额外项目、文件系统链接或未审核的产物时，构建会停止。仅将 `dist/` 交给 `github-pages` 环境。
+5. 以部署任务实际返回的地址为准。在全新浏览器环境检查 HTTPS、导航、Daylist、PRD、组件、原型、画布或回退视图以及复制出的链接。分享前核对网络请求是否保留项目路径前缀，并排查控制台报错和失败请求。
+
 ## 15. 测试与性能记录
 
 **本地验证（2026-12-17）**　在隔离副本中使用 Node.js 24 和 Chrome 159，类型检查、构建、仓库测试、浏览器测试及画布验收均通过。模板与 Daylist 的 v1 对话框在按 Escape 关闭后立即重开时，会先发出上一次的 `odp-close`，再发出新的 `odp-open`。已有项目保留各自的组件副本。开发服务正常退出或收到 SIGINT、SIGTERM 时会清理自己的临时预览目录。

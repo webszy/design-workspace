@@ -1,0 +1,84 @@
+name: Daylist on GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Full 40-character SHA of the reviewed main commit
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'webszy/design-workspace' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require the reviewed main commit and its successful push CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.commit_sha }}
+        run: |
+          test "$GITHUB_SHA" = "$REVIEWED_SHA"
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')"
+          test "$result" = success || { echo "::error::Workspace CI must pass for $GITHUB_SHA"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require a Daylist-only checkout
+        run: |
+          test -d projects/demo
+          test ! -L projects/demo
+          test "$(find projects -mindepth 1 -maxdepth 1 -print)" = projects/demo
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Check every output against the reviewed public demo
+        shell: bash
+        run: |
+          test -s dist/index.html
+          test -s dist/demo/index.html
+          # The upload action dereferences links. Reject links and special files first.
+          invalid="$(find dist ! -type d ! \( -type f -links 1 \) -print -quit)"
+          test -z "$invalid"
+          find dist -type f -exec sha256sum {} + | LC_ALL=C sort -k2 > "$RUNNER_TEMP/pages.sha256"
+          cmp .github/pages.sha256 "$RUNNER_TEMP/pages.sha256" || {
+            echo "::error::Public output changed. Review the full dist tree before updating .github/pages.sha256."
+            exit 1
+          }
+          wc -l "$RUNNER_TEMP/pages.sha256"
+          find dist -type f -exec wc -c {} +
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Deploy the verified artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

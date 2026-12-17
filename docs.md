@@ -800,6 +800,21 @@ The portal and viewer include robots and referrer metadata. `dist/robots.txt` di
 
 **Local verification.** Python’s `http.server` served copies of the build at `/` and `/design-workspace/`. Explicit HTML links worked. Extensionless screen URLs returned `404`, POST returned `501`, and attachment, cache and indexing headers were absent. The viewer still downloaded documents. Production hosting on GitHub Pages, Vercel, Cloudflare Pages, Nginx and other services remains unverified.
 
+### Optional GitHub Pages demo
+
+The [manual Pages workflow](.github/workflows/pages.yml) is scoped to the public Daylist demo in `webszy/design-workspace`. Local development and other static hosts do not use it. Pull requests and pushes do not deploy.
+
+1. Review the public repository, including its history. Use a clean checkout of the approved `main` commit with only `projects/demo/`. Run `npm ci`, `npm run typecheck` and `npm run build` with Node.js 24. Inspect every file under `dist/`, including PRDs, unlisted files and bundled assets. Never publish private work or credentials.
+2. Compare the full output with the [reviewed file list](.github/pages.sha256). On macOS or Linux with `sha256sum`, run the command below at the repository root. A difference blocks publication. Review new paths and changed bytes before updating the list in a reviewed commit. Never regenerate it automatically in CI.
+
+   ```sh
+   find dist -type f -exec sha256sum {} + | LC_ALL=C sort -k2 | diff -u .github/pages.sha256 -
+   ```
+
+3. Keep Vite's relative base `./`. Serve a copy under `/design-workspace/` on an ordinary static server. Check the homepage, `demo/`, shared HTML links and reloads. Use relative URLs for assets and favicons in standalone documents.
+4. After approval, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Wait for **Workspace CI** to pass on the exact push to `main`. Under **Actions → Daylist on GitHub Pages → Run workflow**, select `main` and enter the full 40-character SHA. The build rejects extra projects, links and unreviewed output. Only `dist/` goes to the `github-pages` environment.
+5. Use the deployment job's returned URL. In a fresh browser, check HTTPS, navigation, Daylist, PRDs, components, prototypes, canvas or fallback, and copied URLs. Confirm that requests stay under the project prefix and inspect console errors and failed requests before sharing the link.
+
 ## 15. Testing and Benchmarks
 
 **Local verification on 2026-12-17.** Type checking, the build, repository tests, browser tests and Canvas acceptance passed in a disposable checkout with Node.js 24 and Chrome 159. The v1 dialog in the template and Daylist now emits the previous `odp-close` before the next `odp-open` when reopened immediately after Escape. Existing projects keep their own component copies. The development server removes its temporary preview on normal shutdown, SIGINT and SIGTERM.
